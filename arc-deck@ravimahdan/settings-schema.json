@@ -1,0 +1,221 @@
+{
+ "h1": {
+  "type": "header",
+  "description": "View"
+ },
+ "view": {
+  "type": "combobox",
+  "default": "window",
+  "description": "Open as",
+  "options": {
+   "Window": "window",
+   "Full screen": "full"
+  }
+ },
+ "window-width": {
+  "type": "spinbutton",
+  "default": 0,
+  "min": 0,
+  "max": 3800,
+  "step": 10,
+  "units": "px",
+  "description": "Window width (0 = automatic)",
+  "tooltip": "0 picks a size that shows every app. You can also drag the edges of the menu."
+ },
+ "window-height": {
+  "type": "spinbutton",
+  "default": 0,
+  "min": 0,
+  "max": 3800,
+  "step": 10,
+  "units": "px",
+  "description": "Window height (0 = automatic)",
+  "tooltip": "0 picks a size that shows every app. You can also drag the edges of the menu."
+ },
+ "spacing": {
+  "type": "combobox",
+  "default": "cozy",
+  "description": "Spacing",
+  "options": {
+   "Compact": "compact",
+   "Cozy": "cozy",
+   "Comfy": "comfy"
+  }
+ },
+ "category-names": {
+  "type": "combobox",
+  "default": "auto",
+  "description": "Category names",
+  "options": {
+   "Automatic": "auto",
+   "Beside the apps": "side",
+   "Above the apps": "top"
+  }
+ },
+ "apps-as": {
+  "type": "combobox",
+  "default": "grid",
+  "description": "Show apps as",
+  "options": {
+   "Grid": "grid",
+   "List": "list"
+  }
+ },
+ "names-window": {
+  "type": "switch",
+  "default": true,
+  "description": "Show app names in the window",
+  "dependency": "apps-as=grid"
+ },
+ "names-full": {
+  "type": "switch",
+  "default": true,
+  "description": "Show app names in full screen",
+  "dependency": "apps-as=grid"
+ },
+ "full-panel": {
+  "type": "switch",
+  "default": false,
+  "description": "Keep the taskbar visible in full screen"
+ },
+ "text-size": {
+  "type": "spinbutton",
+  "default": 100,
+  "min": 85,
+  "max": 145,
+  "step": 15,
+  "units": "%",
+  "description": "Text size"
+ },
+ "icon-size": {
+  "type": "combobox",
+  "default": "medium",
+  "description": "Icon size",
+  "options": {
+   "Small": "small",
+   "Medium": "medium",
+   "Large": "large"
+  }
+ },
+ "all-folders": {
+  "type": "switch",
+  "default": false,
+  "description": "Also show Documents, Music, Pictures and Videos"
+ },
+ "h2": {
+  "type": "header",
+  "description": "Look"
+ },
+ "look": {
+  "type": "combobox",
+  "default": "calm",
+  "description": "Style",
+  "options": {
+   "Calm": "calm",
+   "Detailed, with the dial and app details": "full"
+  }
+ },
+ "theme": {
+  "type": "combobox",
+  "default": "dark",
+  "description": "Theme",
+  "options": {
+   "Dark": "dark",
+   "Light": "light",
+   "Paper": "paper"
+  }
+ },
+ "accent": {
+  "type": "combobox",
+  "default": "arc",
+  "description": "Accent colour",
+  "options": {
+   "Arc": "arc",
+   "Ember": "ember",
+   "Fern": "fern",
+   "Cobalt": "cobalt",
+   "Iris": "iris",
+   "Rose": "rose"
+  }
+ },
+ "tint": {
+  "type": "combobox",
+  "default": "off",
+  "description": "Background tint, from the accent colour",
+  "options": {
+   "Off": "off",
+   "Soft": "soft",
+   "Strong": "strong"
+  }
+ },
+ "icon-style": {
+  "type": "combobox",
+  "default": "tiles",
+  "description": "Icons",
+  "options": {
+   "Matching tiles": "tiles",
+   "Desktop icons": "desktop"
+  }
+ },
+ "corners": {
+  "type": "combobox",
+  "default": "round",
+  "description": "Corners",
+  "options": {
+   "Round": "round",
+   "Square": "square"
+  }
+ },
+ "animation": {
+  "type": "combobox",
+  "default": "slide",
+  "description": "Opening and closing",
+  "options": {
+   "No animation": "off",
+   "Fade": "fade",
+   "Slide": "slide",
+   "Zoom": "zoom"
+  }
+ },
+ "live": {
+  "type": "combobox",
+  "default": "off",
+  "description": "Live background",
+  "options": {
+   "Off": "off",
+   "Orbit": "orbit",
+   "Drift": "drift",
+   "Glow": "glow"
+  },
+  "tooltip": "Moves only while the menu is open, and pauses while you type"
+ },
+ "h3": {
+  "type": "header",
+  "description": "Panel button"
+ },
+ "overlay-key": {
+  "type": "keybinding",
+  "default": "Super_L::Super_R",
+  "description": "Keyboard shortcut to open and close the menu"
+ },
+ "menu-icon": {
+  "type": "iconfilechooser",
+  "default": "linuxmint-logo-ring-symbolic",
+  "default_icon": "linuxmint-logo-ring-symbolic",
+  "description": "Icon"
+ },
+ "menu-icon-size": {
+  "type": "spinbutton",
+  "default": 32,
+  "min": 16,
+  "max": 96,
+  "step": 1,
+  "units": "px",
+  "description": "Icon size"
+ },
+ "menu-label": {
+  "type": "entry",
+  "default": "",
+  "description": "Text"
+ }
+}

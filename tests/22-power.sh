@@ -1,0 +1,7 @@
+# Lock, Log Out and Shut Down: the real buttons are pressed, but what they would call is replaced by a recorder
+. "$R/tests/lib.sh"
+rec="global.did=[];Object.defineProperty($A,'session',{configurable:true,get:()=>({LogoutRemote:n=>global.did.push('logout '+n),ShutdownRemote:()=>global.did.push('shutdown')})});global.sp=imports.misc.util.spawnCommandLine;imports.misc.util.spawnCommandLine=c=>global.did.push(c)"; q "$rec"
+b() { echo "$D.root.get_children().flatMap(k=>k.get_children()).find(k=>k.accessible_name==='$1')"; }
+for x in "Shut Down|shutdown" "Log Out|logout 0" "Lock Screen|cinnamon-screensaver-command --lock"; do show; q "global.did=[]"; xdotool mousemove $(at "$(b "${x%|*}")"); sleep .3; shot "${x%% *}"; xdotool click 1; sleep .5; ok "${x%|*}" "$(v "[global.did.join('+'),$A.isOpen,Main.modalCount]")" "${x#*|},false,0"; done
+show; q "global.did=[]"; P=($(at "$(b "Shut Down")")); xdotool mousemove ${P[0]} ${P[1]} mousedown 1; sleep .1; xdotool mousemove ${P[0]} $((P[1]-200)); sleep .1; xdotool mouseup 1; sleep .3; ok "press, then slide off: nothing happens" "$(v "global.did.length")" 0
+xdotool mousemove ${P[0]} ${P[1]}; sleep .2; xdotool click 3; sleep .3; ok "right-click doesn't shut down" "$(v "global.did.length")" 0; q "$A.isOpen||$A.open()"; sleep .4; xdotool mousemove ${P[0]} ${P[1]}; xdotool type calc; sleep .2; ok "typing over it doesn't either" "$(v "global.did.length")" 0; hide

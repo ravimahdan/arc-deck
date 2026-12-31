@@ -1,0 +1,22 @@
+# Searching in a window that scrolls: matches always in sight, spelling slips, nothing found, category names
+ok() { [ "$2" = "$3" ] && echo "pass  $1" || echo "FAIL  $1: got $2, want $3"; }
+D="$A.deck"; v() { js "String($1)" | sed "s/^(true, '\"\?//;s/\"\?')\$//"; }; at() { v "(t=>{let p=t.get_transformed_position(); return Math.round(p[0]+t.width/2)+' '+Math.round(p[1]+t.height/2)})($1)" | tr -dc '0-9 '; }
+type() { js "$D.entry.set_text('')">/dev/null; xdotool type --delay 25 "$1"; sleep .5; }
+xdotool mousemove 5 5; gsettings set org.cinnamon.desktop.interface icon-theme Mint-Y-Teal
+js "$A.accent='fern';$A.iconStyle='desktop';$A.spacing='comfy';$A.winW=1083;$A.winH=1128;$A.open()">/dev/null; sleep 1.5; shot open
+ok "category names above in a narrow window" "$(v $D.top)" true; echo "apps per line: $(v "$D.pages[0]._at.N")"
+seen="t=>{let p=t.get_transformed_position()[1],v=$D.pages[$D.shown],q=v.get_transformed_position()[1];return t.mapped&&p>=q&&p+t.height<=q+v.height}"
+ok "cards fully visible beside the scroll bar" "$(v "(v=>{const b=v.get_vscroll_bar(),c=v._at.col.get_child_at_index(0);return c.get_transformed_position()[0]+c.width<=b.get_transformed_position()[0]+1})($D.pages[0])")" true
+for q in drwa drawing vlc firef "libre" "audac" "system mon" "thundrbird" "telegrm" "monitor"; do type "$q"; echo "$q -> $(v "$D.count.text+': '+$D.list.slice(0,4).map(a=>a.name).join(', ')")"; ok "$q: best match in sight on the right" "$(v "$D.list.length>0&&($seen)($D.list[0].tile)")" true; [ "$q" = drwa ] && shot typo; [ "$q" = libre ] && shot libre; done
+type drwa; ok "typo still finds it" "$(v "$D.sel.name")" Drawing
+js "$D.launch=a=>{global.ran=a.name}">/dev/null; xdotool mousemove $(at "$D.sel.tile") sleep .1 click 1; sleep .4; ok "clicking a result starts it" "$(v global.ran)" Drawing
+js "global.ran=''">/dev/null; type vlc; P=$(at "$D.sel.tile"); xdotool mousemove 5 5; type vl; xdotool mousemove $P; sleep .2; xdotool type c; sleep .4; xdotool click 1; sleep .4; ok "click without moving after typing" "$(v global.ran)" "VLC media player"; xdotool mousemove 5 5
+type zzqqx; ok "nothing found is said" "$(v "($D.calm?$D.none.get_children()[0].text+'|0':$D.nm.text+'|'+$D.acts.get_n_children())+'|'+$D.sel")" "Nothing found|0|null"; shot none; js "global.ran=''">/dev/null; xdotool key Return; sleep .2; ok "Enter does nothing then" "$(v global.ran)" ""
+type garden; shot folder; ok "a folder is named on the left" "$(v "($D.calm?$D.none.get_children()[0]:$D.nm).text")" Garden_plans; ok "found folder comes first in the bar" "$(v "$D.placeHits[0].visible+' '+($D.placeHits[0].x==$D.P($D.calm?0:9))")" "true true"; type download; ok "folder and app both shown" "$(v "$D.placeHits[0]._name+' '+$D.placeHits[0].visible+' '+$D.list.length")" "Downloads true $(v $D.list.length)"
+type libre; xdotool key Escape; sleep .4; ok "all as before after clearing" "$(v "[!!$D.res,$D.apps.every(a=>a.tile===a.wall),$D.tiles.filter(t=>t._state==2).length+($D.calm?1:0),$D.pages[0]._at.col.get_children().filter(c=>c.mapped).length==$D.groups[0].length]")" "false,true,1,true"
+echo "slowest keystroke, ms: $(v "(()=>{let m=0;for(const q of ['a','ap','s','so','e','ed','li','lib','drwa','x','','a','','zzqq','']){let t=GLib.get_monotonic_time();$D.entry.set_text(q);m=Math.max(m,GLib.get_monotonic_time()-t)}return (m/1000).toFixed(1)})()")"
+mem start; for r in 1 2 3; do js "for(let i=0;i<40;i++){for(const q of ['a','so','libre','drwa',''])$D.entry.set_text(q)};imports.system.gc()">/dev/null; mem "after $((r*200)) searches"; done
+F() { echo "(()=>{let f=null;const w=a=>{if(a.accessible_name=='$1')f=a;a.get_children().forEach(w)};w($D.root);return f})()"; }
+for n in "Lock Screen" "Log Out" "Shut Down"; do xdotool mousemove $(at "$(F "$n")"); sleep .15; shot "mid-${n// /}"; sleep 1; shot "end-${n// /}"; ok "$n rests in the middle" "$(v "(b=>{const i=b.get_children().find(x=>x instanceof imports.gi.St.Icon);return [i.translation_x,i.translation_y,i.x*2+i.width-b.width].join()})($(F "$n"))")" "0,0,0"; echo "$n at $(at "$(F "$n")")"; done
+for h in side top auto; do js "$A.change('heads','$h')">/dev/null; sleep .7; echo "$h: per line $(v "$D.pages[0]._at.N")"; done
+js "$A.winW=0;$A.winH=0;$A.spacing='cozy';$A.refresh()">/dev/null; sleep 1; shot auto; echo "automatic size: $(v "[$D.W,$D.H,$D.top,$D.pages[0]._scroll]")"; type drwa; shot auto-typo; ok "lit in place where all fits" "$(v "$D.calm?!$D.res+' '+($D.hits.length>0):!!$D.res+' '+$D.sel.tile._hit")" "false true"

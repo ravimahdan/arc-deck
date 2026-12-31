@@ -1,0 +1,154 @@
+# id	name	comment	icon	categories	keywords	actions (split by |)
+0ad	0 A.D.	Real-time strategy game of ancient warfare	0ad	Game;	strategy;	
+anki	Anki	Learn with flash cards	anki	Education;	cards;study;	
+arduino	Arduino IDE	Program Arduino boards	arduino	Development;	electronics;	
+audacity	Audacity	Record and edit audio files	audacity	AudioVideo;Audio;	sound;record;	
+blender	Blender	3D modeling, animation and rendering	blender	Graphics;	3d;render;	
+blueman-manager	Bluetooth Manager	Blueman Bluetooth Manager	blueman	GTK;GNOME;Settings;HardwareSettings;		
+bulky	File Renamer	Rename files and directories	bulky	GTK;Utility;Core;	rename;bulk;	
+ca.desrt.dconf-editor	dconf Editor	Directly edit your entire configuration database	ca.desrt.dconf-editor	GNOME;GTK;System;	settings;configuration;	
+calibre-ebook-edit	E-book editor	Edit E-books in various formats	calibre-ebook-edit	Office;WordProcessor		
+calibre-ebook-viewer	E-book viewer	Viewer for E-books in all the major formats	calibre-viewer	Office;Viewer;		
+calibre-gui	calibre	E-book library management: Convert, view, share, catalogue all your e-books	calibre-gui	Office;		
+calibre-lrfviewer	LRF viewer	Viewer for LRF files (SONY ebook format files)	calibre-viewer	Office;Viewer;		
+catfish	Catfish	Search the file system	catfish	Utility;	find;search;	
+cherrytree	CherryTree	Hierarchical note taking	cherrytree	Utility;	notes;	
+chromium	Chromium	Access the internet	chromium	Network;	browser;web;	
+cinnamon-color-panel	Color	Color management settings	cs-color	GTK;Settings;X-Cinnamon-Settings-Panel;HardwareSettings	Color;ICC;Profile;Calibrate;Printer;Display;	
+cinnamon-display-panel	Display	Change resolution and position of monitors and projectors	cs-display	GTK;Settings;HardwareSettings;X-Cinnamon-Settings-Panel;	Panel;Projector;xrandr;Screen;Resolution;Refresh;	
+cinnamon-network-panel	Network	Network settings	cs-network	GTK;Settings;HardwareSettings;X-Cinnamon-Settings-Panel;	Network;Wireless;IP;LAN;Proxy;Internet;WiFi;	
+cinnamon-onscreen-keyboard	Virtual keyboard	Turn on-screen keyboard on or off	cinnamon-virtual-keyboard	Utility;	onboard;keyboard;caribou;	
+cinnamon-settings	System Settings	Control Center	preferences-desktop	Settings;	Preferences;Settings;	
+cinnamon-settings-actions	Actions	Manage your actions	cs-actions	Settings;	action;	
+cinnamon-settings-applets	Applets	Manage Cinnamon applets	cs-applets	Settings;	applet;	
+cinnamon-settings-backgrounds	Backgrounds	Change your desktop's background	cs-backgrounds	Settings;	background;picture;slideshow;	
+cinnamon-settings-calendar	Date & Time	Manage date and time settings	cs-date-time	Settings;	time;date;calendar;format;network;sync;	
+cinnamon-settings-default	Preferred Applications	Preferred Applications	cs-default-applications	Settings;	media;defaults;applications;programs;removable;browser;email;calendar;music;videos;photos;images;cd;autoplay;favorite;apps;	
+cinnamon-settings-desklets	Desklets	Manage your Cinnamon desklets	cs-desklets	Settings;	desklet;desktop;slideshow;	
+cinnamon-settings-desktop	Desktop	Manage your desktop icons	cs-desktop	Settings;	desktop;home;button;trash;	
+cinnamon-settings-effects	Effects	Control Cinnamon visual effects.	cs-desktop-effects	Settings;	effects;window;	
+cinnamon-settings-extensions	Extensions	Manage your Cinnamon extensions	cs-extensions	Settings;	extension;addon;	
+cinnamon-settings-fonts	Font Selection	Configure system fonts	cs-fonts	Settings;	font;size;small;large;	
+cinnamon-settings-general	General	Miscellaneous Cinnamon preferences	cs-general	Settings;	logging;click;	
+cinnamon-settings-gestures	Gestures	Manage touch gestures	cs-gestures	Settings;	gesture;swipe;pinch;touch;	
+cinnamon-settings-hotcorner	Hot Corners	Manage hotcorner settings	cs-overview	Settings;	hotcorner;overview;scale;expo;	
+cinnamon-settings-keyboard	Keyboard	Manage keyboard settings and shortcuts	cs-keyboard	Settings;	keyboard;shortcut;hotkey;	
+cinnamon-settings-mouse	Mouse and Touchpad	Control mouse and touchpad settings	cs-mouse	Settings;	mouse;touchpad;synaptic;double-click;	
+cinnamon-settings-nightlight	Night Light	Reduce exposure to blue light	cs-nightlight	Settings;	redshift;color;blue;light;filter;temperature;	
+cinnamon-settings-notifications	Notifications	Notification preferences	cs-notifications	Settings;	notifications;	
+cinnamon-settings-panel	Panel	Manage Cinnamon panel settings	cs-panel	Settings;	panel;height;bottom;top;autohide;size;layout;	
+cinnamon-settings-power	Power Management	Manage power settings	cs-power	Settings;	power;suspend;hibernate;laptop;desktop;brightness;screensaver;	
+cinnamon-settings-privacy	Privacy	Cinnamon privacy settings	cs-privacy	Settings;	privacy;recent;gtk;private;	
+cinnamon-settings-screensaver	Screensaver	Manage screen lock settings	cs-screensaver	Settings;	screensaver;lock;away;message;	
+cinnamon-settings-sound	Sound	Manage sound settings	cs-sound	Settings;	sound;media;music;speakers;audio;microphone;headphone;	
+cinnamon-settings-startup	Startup Applications	Manage your startup applications	cs-startup-programs	Settings;	startup;programs;boot;init;session;autostart;apps;	
+cinnamon-settings-themes	Themes	Manage themes to change how your desktop looks	cs-themes	Settings;	themes;style;	
+cinnamon-settings-thunderbolt	Thunderbolt	Manage Thunderbolt and USB4 devices	cs-thunderbolt	Settings;	thunderbolt;usb;docking;station;hub;dock;	
+cinnamon-settings-universal-access	Accessibility	Configure accessibility features	cs-universal-access	Settings;	magnifier;talk;access;zoom;keys;contrast;	
+cinnamon-settings-user	Account details	Change your user preferences and password	cs-user	Settings;	user;account;information;details;password;	
+cinnamon-settings-users	Users and Groups	Add or remove users and groups	system-users	System;Settings;	Preferences;Settings;	
+cinnamon-settings-windows	Windows	Manage window preferences	cs-windows	Settings;	windows;titlebar;edge;switcher;window list;attention;focus;tile;tiling;snap;snapping;	
+cinnamon-settings-workspaces	Workspaces	Manage workspace preferences	cs-workspaces	Settings;	workspace;osd;expo;monitor;	
+cinnamon-wacom-panel	Graphics Tablet	Set button mappings and adjust stylus sensitivity for graphics tablets	cs-tablet	GNOME;GTK;Settings;HardwareSettings;X-Cinnamon-Settings-Panel;	Tablet;Wacom;Stylus;Eraser;Mouse;	
+com.github.maoschanz.drawing	Drawing	Simple drawing utility	com.github.maoschanz.drawing	Graphics;GNOME;GTK;	Paint;Sketch;Pencil;	New Window|New Image|Edit Image in Clipboard
+com.obsproject.Studio	OBS Studio	Record and stream video	com.obsproject.Studio	AudioVideo;	record;stream;	
+darktable	darktable	Organize and develop photos	darktable	Graphics;	raw;photo;	
+easyeffects	Easy Effects	Audio effects	com.github.wwmm.easyeffects	AudioVideo;	sound;equalizer;	
+eclipse	Eclipse	Development environment	eclipse	Development;	code;ide;java;	
+element-desktop	Element	Secure messaging	element	Network;	matrix;chat;	
+filezilla	FileZilla	Transfer files over FTP and SFTP	filezilla	Network;	ftp;	
+fingwit	Fingerprints	Fingerprint configuration tool	fingwit	System;Settings;	fingerprint;authentication;security;biometric;	
+firefox	Firefox Web Browser	Browse the World Wide Web	firefox	GNOME;GTK;Network;WebBrowser;	Internet;WWW;Browser;Web;Explorer	Open a New Window|Open a New Private Window
+fr.handbrake.ghb	HandBrake	Convert video files	fr.handbrake.ghb	AudioVideo;	convert;video;	
+geany	Geany	A fast and light text editor	geany	Development;	code;editor;	
+gimp	GNU Image Manipulation Program	Create images and edit photographs	gimp	Graphics;	photo;paint;draw;	
+gitg	gitg	Git repository viewer	gitg	Development;	git;history;	
+glade	Glade	Create user interfaces	glade	Development;	gtk;ui;	
+gnome-language-selector	Language Support	Configure multiple and native language support on your system	preferences-desktop-locale	GNOME;GTK;Settings;DesktopSettings;X-GNOME-Settings-Panel;X-Unity-Settings-Panel;X-GNOME-PersonalSettings	Language;Input method;Region;Format;	
+gnome-online-accounts-gtk	Online Accounts	Connect to your data in the cloud	gnome-online-accounts-gtk	Settings;	google;facebook;twitter;yahoo;web;online;chat;calendar;mail;contact;owncloud;kerberos;imap;smtp;pocket;readitlater;account;	
+gnucash	GnuCash	Manage your finances	gnucash	Office;	money;accounting;	
+gparted	GParted	Create and edit partitions	gparted	System;Settings;HardwareSettings;	disk;partition;	
+gucharmap	Character Map	Insert special characters into documents	accessories-character-map	GNOME;GTK;Utility;	font;unicode;	
+gufw	Firewall Configuration	An easy way to configure your firewall	gufw	GNOME;GTK;Settings;Security;X-GNOME-Settings-Panel;X-GNOME-SystemSettings;X-Unity-Settings-Panel;X-XFCE-SettingsDialog;X-XFCE-SystemSettings;	gufw;security;firewall;network;	
+hexchat	HexChat	Chat with other people	hexchat	Network;	irc;chat;	
+htop	Htop	Show System Processes	htop	System;Monitor;ConsoleOnly;	system;process;task	
+hypnotix	Hypnotix	Watch TV	hypnotix	AudioVideo;	tv;	
+io.github.celluloid_player.Celluloid	Celluloid	Play movies and videos	io.github.celluloid_player.Celluloid	GTK;GNOME;AudioVideo;Player;Audio;Video;TV;	Video;Movie;Film;Clip;Series;Player;DVD;TV;Disc;Album;Music;GNOME;mpv;	New Window|Add to Playlist
+libreoffice-calc	LibreOffice Calc	Perform calculations, analyze information and manage lists in spreadsheets.	libreoffice-calc	Office;Spreadsheet;	Accounting;Stats;OpenDocument Spreadsheet;Chart;Microsoft Excel;Microsoft Works;OpenOffice Calc;ods;xls;xlsx;	New Spreadsheet
+libreoffice-draw	LibreOffice Draw	Create and edit drawings, flow charts and logos.	libreoffice-draw	Office;	Vector;Schema;Diagram;Layout;OpenDocument Graphics;Microsoft Publisher;Microsoft Visio;Corel Draw;cdr;odg;svg;pdf;vsd;	New Drawing
+libreoffice-impress	LibreOffice Impress	Create and edit presentations for slideshows, meetings and Web pages.	libreoffice-impress	Office;Presentation;	Slideshow;Slides;OpenDocument Presentation;Microsoft PowerPoint;Microsoft Works;OpenOffice Impress;odp;ppt;pptx;	New Presentation
+libreoffice-startcenter	LibreOffice	Launch applications to create text documents, spreadsheets, presentations, drawings, formulas, and databases, or open recently used documents.	libreoffice-startcenter	Office;X-Red-Hat-Base;X-SuSE-Core-Office;		Writer|Calc|Impress|Draw|Base|Math
+libreoffice-writer	LibreOffice Writer	Create and edit text and graphics in letters, reports, documents and Web pages.	libreoffice-writer	Office;WordProcessor;	Text;Letter;Fax;Document;OpenDocument Text;Microsoft Word;Microsoft Works;Lotus WordPro;OpenOffice Writer;CV;odt;doc;docx;rtf;	New Document
+lightdm-settings	Login Window	Configure the login window	lightdm-settings	GNOME;GTK;Settings;System;XFCE;X-XFCE-SettingsDialog;X-XFCE-SystemSettings;		
+marble	Marble	Virtual globe	marble	Education;	map;earth;	
+mintbackup	Backup Tool	Backup apps and files	mintbackup	Application;System;Settings		
+mintdrivers	Driver Manager	Additional and proprietary drivers	mintdrivers	GNOME;GTK;System;Settings;X-GNOME-SystemSettings;X-GNOME-Settings-Panel;XFCE;X-XFCE-SettingsDialog;X-XFCE-SystemSettings;		
+mintinstall	Software Manager	Install new applications	mintinstall	Application;System;Settings;XFCE;X-XFCE-SettingsDialog;X-XFCE-SystemSettings;	program;software;store;repository;package;add;install;uninstall;remove;apps;applications;games;flatpak;	
+mintlocale	Languages	Language settings	preferences-desktop-locale	GNOME;GTK;Settings;DesktopSettings;XFCE;X-XFCE-SettingsDialog;X-XFCE-SystemSettings;		
+mintlocale-im	Input method	Language settings	mintlocale-im	GNOME;GTK;Settings;DesktopSettings;XFCE;X-XFCE-SettingsDialog;X-XFCE-SystemSettings;		
+mintreport	System Information	Troubleshoot problems	mintreport	Application;System;Settings;	system;information;details;graphic;kernel;version;about;gpu;bios;pci;usb;	
+mintsources	Software Sources	Configure the sources for installable software and updates	mintsources	GNOME;GTK;System;Settings;X-GNOME-SystemSettings;X-GNOME-Settings-Panel;XFCE;X-XFCE-SettingsDialog;X-XFCE-SystemSettings;		
+mintstick	USB Image Writer	Make a bootable USB stick	mintstick	GNOME;GTK;Utility;		
+mintstick-format	USB Stick Formatter	Format a USB stick	mintstick	GNOME;GTK;Utility;		
+mintsysadm	System Administration	Configure the system	mintsysadm	GNOME;GTK;System;Settings;X-GNOME-SystemSettings;X-GNOME-Settings-Panel;XFCE;X-XFCE-SettingsDialog;X-XFCE-SystemSettings;	system;administration;boot;grub;kernel;environment;variables;sleep;suspend;hibernate;hybrid;swap;resume;	
+mintsysadm-users	Users	Add or remove users	mintsysadm-users	GNOME;GTK;System;Settings;X-GNOME-SystemSettings;X-GNOME-Settings-Panel;XFCE;X-XFCE-SettingsDialog;X-XFCE-SystemSettings;	users;accounts;	
+mintupdate	Update Manager	Show and install available updates	mintupdate	Application;System;Settings;XFCE;X-XFCE-SettingsDialog;X-XFCE-SystemSettings;		
+mintwelcome	Welcome Screen	Introduction to Linux Mint	mintwelcome	GNOME;GTK;Settings;DesktopSettings;		
+mpv	mpv Media Player	Play movies and songs	mpv	AudioVideo;	video;player;	
+nemo	Files	Access and organize files	system-file-manager	GNOME;GTK;Utility;Core;	folders;filesystem;explorer;	Home|Computer|Trash
+net.lutris.Lutris	Lutris	Play all your games	lutris	Game;	games;	
+nm-connection-editor	Advanced Network Configuration	Manage and change your network connection settings	preferences-system-network	GNOME;GTK;Settings;X-GNOME-NetworkSettings;X-GNOME-Utilities;		
+org.flameshot.Flameshot	Flameshot	Take and edit screenshots	flameshot	Utility;	screen;capture;	
+org.geogebra.GeoGebra	GeoGebra	Learn and teach mathematics	geogebra	Education;	math;	
+org.gnome.baobab	Disk Usage Analyzer	Check folder sizes and available disk space	org.gnome.baobab	GTK;GNOME;System;Filesystem;X-GNOME-Utilities;	storage;space;cleanup;	
+org.gnome.Calculator	Calculator	Perform arithmetic, scientific or financial calculations	org.gnome.Calculator	GNOME;GTK;Utility;Calculator;	calculation;arithmetic;scientific;financial;	
+org.gnome.Calendar	Calendar	Access and manage your calendars	org.gnome.Calendar	GNOME;GTK;Office;Calendar;Core;	Calendar;Event;Reminder;	
+org.gnome.Cheese	Cheese	Take photos and videos with your webcam, with fun graphical effects	org.gnome.Cheese	GNOME;AudioVideo;Video;Recorder;	photo;video;webcam;camera;selfie;	
+org.gnome.Chess	Chess	Play the classic board game	org.gnome.Chess	Game;	board;	
+org.gnome.Devhelp	Devhelp	A developer tool for browsing and searching API documentation	org.gnome.Devhelp	GNOME;GTK;Development;	documentation;information;manual;developer;api;	
+org.gnome.dfeet	D-Feet	Debug D-Bus applications	org.gnome.dfeet	GNOME;GTK;Development;Debugger;	debug;d-bus;dbus;dfeet;	
+org.gnome.DiskUtility	Disks	Manage Drives and Media	org.gnome.DiskUtility	GNOME;GTK;Utility;X-GNOME-Utilities;Settings;HardwareSettings;	disk;drive;volume;harddisk;hdd;disc;cdrom;dvd;partition;iso;image;backup;restore;benchmark;raid;luks;encryption;S.M.A.R.T.;smart;	
+org.gnome.Evolution	Evolution	Mail and calendar	evolution	Office;	mail;calendar;	
+org.gnome.FileRoller	File Roller	Create and modify an archive	org.gnome.FileRoller	GTK;GNOME;Utility;Archiving;Compression;X-GNOME-Utilities;	zip;tar;extract;unpack;	
+org.gnome.font-viewer	Fonts	View fonts on your system	org.gnome.font-viewer	GTK;GNOME;Utility;X-GNOME-Utilities;	fonts;fontface;	
+org.gnome.Meld	Meld	Compare and merge your files	org.gnome.Meld	GTK;Development;	diff;merge;	
+org.gnome.Mines	Mines	Clear mines from a minefield	org.gnome.Mines	Game;	puzzle;	
+org.gnome.PowerStats	Power Statistics	Observe power management	org.gnome.PowerStats	GNOME;GTK;System;Monitor;	battery;consumption;charge;	
+org.gnome.Rhythmbox3	Rhythmbox	Play and organize your music collection	org.gnome.Rhythmbox3	GNOME;GTK;AudioVideo;Audio;Player;	Audio;Song;MP3;CD;Podcast;MTP;iPod;Playlist;Last.fm;UPnP;DLNA;Radio;	Play/Pause|Next|Previous|Stop & Quit
+org.gnome.Screenshot	Screenshot	Save images of your screen or individual windows	org.gnome.Screenshot	GTK;GNOME;Utility;X-GNOME-Utilities;	snapshot;capture;print;screenshot;	Take a Screenshot of the Whole Screen|Take a Screenshot of the Current Window
+org.gnome.seahorse.Application	Passwords and Keys	Manage your passwords and encryption keys	org.gnome.seahorse.Application	GNOME;GTK;Security;Utility;DesktopSettings;X-XFCE-SettingsDialog;	keyring;encryption;security;sign;ssh;gpg;pgp;	
+org.gnome.SystemMonitor	System Monitor	View current processes and monitor system state	org.gnome.SystemMonitor	GNOME;GTK;System;Monitor;	Monitor;System;Process;CPU;Memory;Network;History;Usage;Performance;Task;Manager;Activity;	
+org.gnome.Terminal	Terminal	Use the command line	org.gnome.Terminal	GNOME;GTK;System;TerminalEmulator;	shell;prompt;command;commandline;cmd;	New Window|Preferences
+org.inkscape.Inkscape	Inkscape	Create and edit vector images	org.inkscape.Inkscape	Graphics;	svg;vector;draw;	
+org.kde.kdenlive	Kdenlive	Video editor	kdenlive	AudioVideo;	video;edit;	
+org.kde.krita	Krita	Digital painting	krita	Graphics;	paint;sketch;	
+org.kde.okular	Okular	Document viewer	okular	Office;	pdf;	
+org.keepassxc.KeePassXC	KeePassXC	Password manager	keepassxc	Utility;	password;	
+org.qbittorrent.qBittorrent	qBittorrent	Download and share files over BitTorrent	qbittorrent	Network;	torrent;download;	
+org.remmina.Remmina	Remmina	Connect to remote desktops	org.remmina.Remmina	Network;	remote;rdp;vnc;	
+org.stellarium.Stellarium	Stellarium	Planetarium	stellarium	Education;	stars;sky;	
+org.telegram.desktop	Telegram	Fast messaging	telegram	Network;	chat;	
+org.wireshark.Wireshark	Wireshark	Network analyzer	org.wireshark.Wireshark	Network;	packets;	
+org.x.editor	Text Editor	Edit text files	accessories-text-editor	Utility;	text;notes;	
+pidgin	Pidgin	Chat over instant messaging	pidgin	Network;	chat;	
+rawtherapee	RawTherapee	Develop raw photos	rawtherapee	Graphics;	raw;photo;	
+scribus	Scribus	Page layout and publication	scribus	Graphics;	layout;print;	
+simple-scan	Document Scanner	Make a digital copy of your photos and documents	org.gnome.SimpleScan	GNOME;GTK;Graphics;Scanning;	scan;scanner;flatbed;adf;	
+sqlitebrowser	DB Browser for SQLite	Create and edit database files	sqlitebrowser	Development;	sql;database;	
+sticky	Notes	Take notes and stay organized	sticky	Application;Utility;		
+supertuxkart	SuperTuxKart	A kart racing game	supertuxkart	Game;	race;	
+synaptic	Synaptic Package Manager	Install, remove and upgrade packages	synaptic	System;PackageManager;	packages;software;	
+syncthing-gtk	Syncthing	Keep folders the same on several devices	syncthing	Network;	sync;	
+system-config-printer	Printers	Configure printers	printer	GNOME;GTK;Settings;HardwareSettings;X-GNOME-Settings-Panel;X-Unity-Settings-Panel;System;Printing;	Printer;Queue;Print;Paper;Ink;Toner;	
+thingy	Library	Recent and favorite documents	thingy	GTK;Office;	files;collection;documents;recent;favorite	
+thunderbird	Thunderbird Mail	Send and receive mail with Thunderbird	thunderbird	Application;Network;Email;	Email;E-mail;Newsgroup;Feed;RSS	Compose New Message|Contacts
+timeshift-gtk	Timeshift	System Restore Utility	timeshift	System;	backup;btrfs;rsync;	
+transmission-gtk	Transmission	Download and share files over BitTorrent	transmission	Network;	torrent;download;	
+vim	Vim	Edit text files	gvim	Utility;TextEditor;	Text;editor;	
+virt-manager	Virtual Machine Manager	Manage virtual machines	virt-manager	System;	vmm;	
+vlc	VLC media player	Read, capture, broadcast your multimedia streams	vlc	AudioVideo;Player;Recorder;	Player;Capture;DVD;Audio;Video;Server;Broadcast;	
+warpinator	Warpinator	Send and receive files across the network	org.x.Warpinator	Network;	share;transfer;	
+webapp-manager	Web Apps	Run websites as if they were apps	webapp-manager	Application;Network;		
+xreader	Document Viewer	View multi-page documents	xreader	GTK;Utility;Viewer;	document;viewer;pdf;dvi;ps;xps;tiff;djvu;comics;	
+xviewer	Image Viewer	Browse and rotate images	xviewer	GNOME;GTK;Utility;Viewer;	Picture;Slideshow;Graphics;	
+zim	Zim Desktop Wiki	A desktop wiki	zim	Office;	notes;wiki;	
