@@ -12,7 +12,7 @@ letters, press Enter.
 
 ## Install
 
-You need Cinnamon, as it comes with Linux Mint. Arc Deck was tested on Cinnamon 6.6 with X11. It needs no
+You need Cinnamon, as it comes with Linux Mint. Arc Deck 1.6 was tested on Cinnamon 6.8 with X11, and 1.5 on 6.6. It needs no
 special theme, icons or fonts.
 
 ```bash
@@ -75,18 +75,25 @@ The background can take on the accent, here Iris with the strong tint:
 | Ctrl + and −, Ctrl 0, Ctrl + mouse wheel | Text size |
 | Esc | Clear the search, then close |
 
-Right-click an app to pin it, add it to the panel or desktop, or uninstall it.
+Drag an app onto the pinned ones to pin it. A line shows where it goes, and Esc calls it off.
+
+Right-click an app to pin or unpin it, add it to the panel or desktop, or uninstall it.
 
 ## Make it yours
 
 Click the sliders button in the menu. All settings are in one panel, and everything changes at once.
 
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/settings-light.png">
+  <img src="docs/settings-dark.png" alt="The settings panel: pictures of the styles and themes, choices for look, window and apps, and sliders for sizes">
+</picture>
+
 - **Style:** Calm is plain and quiet. Detailed adds the clock, a dial and details of the chosen app.
   Each keeps its own settings, so a change in one never changes the other. Only the panel button and the shortcut are shared.
 - **View:** a window or full screen. In full screen the taskbar can stay visible.
-- **Apps:** as a grid or a list, with the category names beside or above them.
-- **Size:** drag an edge or corner of the window. Double-click it for the automatic size. Text, icons and
-  spacing have their own settings. Icon size changes the pinned apps too.
+- **Apps:** as a grid, a list in columns, or a list with one app per line. By category, or from A to Z without categories. Category names stand beside or above the apps.
+- **Size:** sliders for icons, spacing and text. Icon size changes the pinned apps too. Drag an edge or corner of the
+  window to resize it, and double-click it for the automatic size.
 - **Colours:** dark, light and paper themes, six accents and an optional background tint.
 - **Icons:** Matching tiles puts every app on the same tile. Desktop uses your icon theme as it is.
 - **Panel button:** right-click it and choose **Configure** to change its icon, size or text. An empty icon

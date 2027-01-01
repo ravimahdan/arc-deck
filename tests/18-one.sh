@@ -4,7 +4,7 @@ js "global.lit=()=>{let d=$D,o=[];for(const t of d.tiles.concat(d.resTiles||[]))
 is() { sleep .35; r=$(v "global.lit()"); [ "$r" = "$2" ] && echo "pass  $1" || echo "FAIL  $1: lit is [$r], want [$2]"; }
 to() { xdotool mousemove $(at "$1"); }
 full="$D.topBox.get_children().find(k=>k._tip&&k!==$D.gear)"; T20=$(v "$D.tiles[20]._app.name"); T21=$(v "$D.tiles[21]._app.name"); FF="Firefox Web Browser"; ff="$D.tiles.find(t=>t._app.id=='firefox.desktop')"
-xdotool mousemove 5 5; js "$A.live='off';$A.spacing='comfy';$A.iconSize='small';$A.view='full';$A.refresh()">/dev/null; sleep 2; js "$A.open()">/dev/null; sleep .6
+xdotool mousemove 5 5; js "$A.live='off';$A.spacing=100;$A.iconSize=34;$A.view='full';$A.refresh()">/dev/null; sleep 2; js "$A.open()">/dev/null; sleep .6
 is "opened" "row $FF"
 to "$D.tiles[20]"; is "mouse on an app" "tile $T20"; to "$full"; is "then on a button" "button Back to window"; shot button
 to "$D.gear"; is "next button" "button Menu settings"; to "$D.photo.get_parent()"; is "profile" "button Account details"; to "$D.places[0]"; is "folder" "button $(v "$D.places[0].accessible_name")"

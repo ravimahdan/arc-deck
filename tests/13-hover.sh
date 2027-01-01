@@ -1,7 +1,7 @@
 # The highlight follows the mouse at once in every direction, stays centred, and the left pane catches up
 ok() { [ "$2" = "$3" ] && echo "pass  $1" || echo "FAIL  $1: got $2, want $3"; }
 D="$A.deck"; v() { js "String($1)" | sed "s/^(true, '\"\?//;s/\"\?')\$//"; }; at() { v "(t=>{let p=t.get_transformed_position(); return Math.round(p[0]+t.width/2)+' '+Math.round(p[1]+t.height/2)})($1)" | tr -dc '0-9 '; }
-js "$A.accent='fern';$A.live='glow';$A.spacing='compact';$A.iconStyle='desktop';$A.iconSize='small';$A.winW=1142;$A.winH=1211;$A.refresh()">/dev/null; sleep 2
+js "$A.accent='fern';$A.live='glow';$A.spacing=0;$A.iconStyle='desktop';$A.iconSize=34;$A.winW=1142;$A.winH=1211;$A.refresh()">/dev/null; sleep 2
 js "(()=>{const d=()=>$D,now=()=>GLib.get_monotonic_time()/1000;global.H={};$A.open();const L=d().light,P=d().pick;const c=(k,f)=>function(...x){const t=now();f.apply(this,x);(global.H[k]=global.H[k]||[]).push(now()-t);if(k=='pick')global.H.at=now()};d().light=c('light',L);d().pick=c('pick',P);
  global.stage.connect('captured-event',(s,e)=>{if(e.type()==imports.gi.Clutter.EventType.MOTION)global.H.move=now();return false})})()">/dev/null; sleep 1
 cat > $W/hop.py <<'P'

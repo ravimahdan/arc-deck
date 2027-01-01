@@ -32,15 +32,13 @@
   "description": "Window height (0 = automatic)",
   "tooltip": "0 picks a size that shows every app. You can also drag the edges of the menu."
  },
- "spacing": {
-  "type": "combobox",
-  "default": "cozy",
-  "description": "Spacing",
-  "options": {
-   "Compact": "compact",
-   "Cozy": "cozy",
-   "Comfy": "comfy"
-  }
+ "space": {
+  "type": "scale",
+  "default": 50,
+  "min": 0,
+  "max": 100,
+  "step": 5,
+  "description": "Spacing (0 = compact, 100 = airy)"
  },
  "category-names": {
   "type": "combobox",
@@ -50,7 +48,8 @@
    "Automatic": "auto",
    "Beside the apps": "side",
    "Above the apps": "top"
-  }
+  },
+  "dependency": "app-order=groups"
  },
  "apps-as": {
   "type": "combobox",
@@ -58,7 +57,17 @@
   "description": "Show apps as",
   "options": {
    "Grid": "grid",
-   "List": "list"
+   "List in columns": "columns",
+   "List, one app per line": "list"
+  }
+ },
+ "app-order": {
+  "type": "combobox",
+  "default": "groups",
+  "description": "Order of the apps",
+  "options": {
+   "By category": "groups",
+   "A to Z, without categories": "az"
   }
  },
  "names-window": {
@@ -79,23 +88,20 @@
   "description": "Keep the taskbar visible in full screen"
  },
  "text-size": {
-  "type": "spinbutton",
+  "type": "scale",
   "default": 100,
   "min": 85,
   "max": 145,
-  "step": 15,
-  "units": "%",
-  "description": "Text size"
+  "step": 5,
+  "description": "Text size (%)"
  },
- "icon-size": {
-  "type": "combobox",
-  "default": "medium",
-  "description": "Icon size",
-  "options": {
-   "Small": "small",
-   "Medium": "medium",
-   "Large": "large"
-  }
+ "icon-pixels": {
+  "type": "scale",
+  "default": 46,
+  "min": 28,
+  "max": 72,
+  "step": 2,
+  "description": "Icon size"
  },
  "all-folders": {
   "type": "switch",
@@ -221,5 +227,13 @@
  "looks": {
   "type": "generic",
   "default": {}
+ },
+ "icon-size": {
+  "type": "generic",
+  "default": ""
+ },
+ "spacing": {
+  "type": "generic",
+  "default": ""
  }
 }

@@ -2,7 +2,7 @@
 . "$R/tests/lib.sh"
 F="imports.ui.appFavorites.getAppFavorites()"
 healthy() { show; ok "$1" "$(v "(d=>[$A.isOpen,d.tiles.length>50,d.root.width>300&&d.root.height>300,d.root.x>=0&&d.root.y>=0&&d.root.x+d.root.width<=global.stage.width&&d.root.y+d.root.height<=global.stage.height])($D)")" "true,true,true,true"; hide; }
-S0="$A.look='$(v $A.look)';$A.theme='dark';$A.accent='arc';$A.tint='off';$A.spacing='comfy';$A.iconSize='small';$A.iconStyle='desktop';$A.view='window';$A.winW=1142;$A.winH=900;$A.textSize=100;$A.live='off';$A.corners='round';$A.heads='auto';$A.animation='slide'"
+S0="$A.look='$(v $A.look)';$A.theme='dark';$A.accent='arc';$A.tint='off';$A.spacing=100;$A.iconSize=34;$A.iconStyle='desktop';$A.view='window';$A.winW=1142;$A.winH=900;$A.textSize=100;$A.live='off';$A.corners='round';$A.heads='auto';$A.animation='slide'"
 set_ "$A.theme='nope';$A.accent='nope';$A.tint='nope';$A.spacing='nope';$A.iconSize='nope';$A.corners='nope';$A.heads='nope';$A.animation='nope'"; healthy "unknown words in the settings"
 set_ "$S0;$A.textSize=null;$A.winW=null;$A.winH=null"; healthy "empty numbers in the settings"; ok "text keeps a readable size" "$(v "$D.fs")" 1
 set_ "$S0;$A.textSize='abc';$A.winW='abc';$A.winH=-50"; healthy "words where numbers belong"

@@ -12,9 +12,10 @@ one search "$A.iconStyle='desktop'" libre
 one calm-paper "$A.theme='paper';$A.accent='ember'"
 one detailed-paper "$A.look='full'"
 one detailed-light "$A.theme='light';$A.accent='arc'"
-one detailed "$A.theme='dark';$A.shape='list'"
+one detailed "$A.theme='dark';$A.shape='columns'"
 one tint "$A.shape='grid';$A.accent='iris';$A.tint='strong'"
 one full "$A.accent='arc';$A.tint='off';$A.view='full'"
 one full-light "$A.look='calm';$A.theme='light'"
+set_ "$A.view='window'" 1.1; for t in light dark; do set_ "$A.theme='$t'" 1.1; show; q "$D.openPanel()"; sleep .4; shot "settings-$t"; hide; done
 q "$A.look='full';$A.view='window'"
 for t in dark light; do for a in arc ember fern cobalt iris rose; do one "accent-$t-$a" "$A.theme='$t';$A.accent='$a'"; done; done

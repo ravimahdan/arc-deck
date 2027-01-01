@@ -4,9 +4,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: arc-deck@ravimahdan 1.5\n"
+"Project-Id-Version: arc-deck@ravimahdan 1.6\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 07:45+0530\n"
+"POT-Creation-Date: 2027-01-01 18:03+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,139 +16,353 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: applet.js:359
+#: applet.js:384
 msgid "Arc Deck menu"
 msgstr ""
 
-#: applet.js:388 applet.js:415
+#: applet.js:413 applet.js:440
 msgid "Account details"
 msgstr ""
 
-#: applet.js:402 applet.js:522
+#: applet.js:427 applet.js:547
 msgid "Pinned"
 msgstr ""
 
-#: applet.js:450
+#: applet.js:475
 msgid "Back to window"
 msgstr ""
 
 #. settings-schema.json->view->options
-#: applet.js:450
+#: applet.js:475 applet.js:1464
 msgid "Full screen"
 msgstr ""
 
-#: applet.js:451
+#: applet.js:476
 msgid "Menu settings"
 msgstr ""
 
-#: applet.js:462
+#: applet.js:487 applet.js:1467
 msgid "Apps"
 msgstr ""
 
-#: applet.js:462
+#: applet.js:487
 msgid "System"
 msgstr ""
 
-#: applet.js:481
+#: applet.js:506
 msgid "Search apps and places"
 msgstr ""
 
-#: applet.js:484
+#: applet.js:509
 msgid "Just start typing"
 msgstr ""
 
-#: applet.js:523
+#: applet.js:548
 msgid "Alt + number"
 msgstr ""
 
-#: applet.js:619
+#: applet.js:650
 msgid "Did you mean"
 msgstr ""
 
-#: applet.js:619
+#: applet.js:650
 msgid "Results"
 msgstr ""
 
-#: applet.js:691
+#: applet.js:722
 msgid "Shut Down"
 msgstr ""
 
-#: applet.js:691
+#: applet.js:722
 msgid "Log Out"
 msgstr ""
 
-#: applet.js:691
+#: applet.js:722
 msgid "Lock Screen"
 msgstr ""
 
-#: applet.js:732
+#: applet.js:763
 #, javascript-format
 msgid "%d more"
 msgid_plural "%d more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: applet.js:981
+#: applet.js:1059
 #, javascript-format
 msgid "%d app"
 msgid_plural "%d apps"
 msgstr[0] ""
 msgstr[1] ""
 
-#: applet.js:981
+#: applet.js:1059
 #, javascript-format
 msgid "%d place"
 msgid_plural "%d places"
 msgstr[0] ""
 msgstr[1] ""
 
-#: applet.js:983
+#: applet.js:1061
 #, javascript-format
 msgid "%s, %s"
 msgstr ""
 
-#: applet.js:1016
+#: applet.js:1094
 msgid "Nothing found"
 msgstr ""
 
-#: applet.js:1017
+#: applet.js:1095
 msgid "Press Enter to open this folder"
 msgstr ""
 
-#: applet.js:1017
+#: applet.js:1095
 msgid "Try another word"
 msgstr ""
 
-#: applet.js:1078
+#: applet.js:1156
 msgid "Open"
 msgstr ""
 
-#: applet.js:1301
+#: applet.js:1400
 msgid "Unpin"
 msgstr ""
 
-#: applet.js:1301
+#: applet.js:1400
 msgid "Pin"
 msgstr ""
 
-#: applet.js:1303
+#: applet.js:1402
 msgid "Run with dedicated GPU"
 msgstr ""
 
-#: applet.js:1305
+#: applet.js:1404
 msgid "Add to panel"
 msgstr ""
 
-#: applet.js:1307
+#: applet.js:1406
 msgid "Add to desktop"
 msgstr ""
 
-#: applet.js:1308
+#: applet.js:1407
 msgid "Properties"
 msgstr ""
 
-#: applet.js:1309
+#: applet.js:1408
 msgid "Uninstall"
+msgstr ""
+
+#. settings-schema.json->look->description
+#: applet.js:1451 applet.js:1452
+msgid "Style"
+msgstr ""
+
+#. settings-schema.json->look->options
+#: applet.js:1452
+msgid "Calm"
+msgstr ""
+
+#: applet.js:1452
+msgid "Detailed"
+msgstr ""
+
+#. settings-schema.json->theme->description
+#: applet.js:1453 applet.js:1454
+msgid "Theme"
+msgstr ""
+
+#. settings-schema.json->theme->options
+#: applet.js:1454
+msgid "Dark"
+msgstr ""
+
+#. settings-schema.json->theme->options
+#: applet.js:1454
+msgid "Light"
+msgstr ""
+
+#. settings-schema.json->theme->options
+#: applet.js:1454
+msgid "Paper"
+msgstr ""
+
+#. settings-schema.json->h2->description
+#: applet.js:1455
+msgid "Look"
+msgstr ""
+
+#: applet.js:1456
+msgid "Accent"
+msgstr ""
+
+#: applet.js:1457
+msgid "Background tint"
+msgstr ""
+
+#. settings-schema.json->tint->options
+#. settings-schema.json->live->options
+#: applet.js:1457 applet.js:1460 applet.js:1461 applet.js:1487
+msgid "Off"
+msgstr ""
+
+#. settings-schema.json->tint->options
+#: applet.js:1457
+msgid "Soft"
+msgstr ""
+
+#. settings-schema.json->tint->options
+#: applet.js:1457
+msgid "Strong"
+msgstr ""
+
+#. settings-schema.json->icon-style->description
+#: applet.js:1458
+msgid "Icons"
+msgstr ""
+
+#. settings-schema.json->icon-style->options
+#: applet.js:1458
+msgid "Matching tiles"
+msgstr ""
+
+#: applet.js:1458
+msgid "Desktop"
+msgstr ""
+
+#. settings-schema.json->corners->description
+#: applet.js:1459
+msgid "Corners"
+msgstr ""
+
+#. settings-schema.json->corners->options
+#: applet.js:1459
+msgid "Round"
+msgstr ""
+
+#. settings-schema.json->corners->options
+#: applet.js:1459
+msgid "Square"
+msgstr ""
+
+#: applet.js:1460
+msgid "Open and close"
+msgstr ""
+
+#. settings-schema.json->animation->options
+#: applet.js:1460
+msgid "Fade"
+msgstr ""
+
+#. settings-schema.json->animation->options
+#: applet.js:1460
+msgid "Slide"
+msgstr ""
+
+#. settings-schema.json->animation->options
+#: applet.js:1460
+msgid "Zoom"
+msgstr ""
+
+#. settings-schema.json->live->description
+#: applet.js:1461
+msgid "Live background"
+msgstr ""
+
+#. settings-schema.json->view->options
+#: applet.js:1463 applet.js:1464
+msgid "Window"
+msgstr ""
+
+#. settings-schema.json->h1->description
+#: applet.js:1464
+msgid "View"
+msgstr ""
+
+#: applet.js:1465
+msgid "Taskbar"
+msgstr ""
+
+#: applet.js:1465
+msgid "Window size"
+msgstr ""
+
+#: applet.js:1465 applet.js:1471
+msgid "Auto"
+msgstr ""
+
+#: applet.js:1468
+msgid "Show as"
+msgstr ""
+
+#. settings-schema.json->apps-as->options
+#: applet.js:1468
+msgid "Grid"
+msgstr ""
+
+#: applet.js:1468
+msgid "Columns"
+msgstr ""
+
+#: applet.js:1468
+msgid "List"
+msgstr ""
+
+#: applet.js:1469
+msgid "Order"
+msgstr ""
+
+#: applet.js:1469
+msgid "Categories"
+msgstr ""
+
+#: applet.js:1469
+msgid "A to Z"
+msgstr ""
+
+#. settings-schema.json->category-names->description
+#: applet.js:1471
+msgid "Category names"
+msgstr ""
+
+#: applet.js:1471
+msgid "Beside"
+msgstr ""
+
+#: applet.js:1471
+msgid "Above"
+msgstr ""
+
+#: applet.js:1472
+msgid "App names"
+msgstr ""
+
+#: applet.js:1474
+msgid "Size"
+msgstr ""
+
+#. settings-schema.json->icon-pixels->description
+#. settings-schema.json->menu-icon-size->description
+#: applet.js:1474
+msgid "Icon size"
+msgstr ""
+
+#: applet.js:1474
+msgid "Spacing"
+msgstr ""
+
+#: applet.js:1474
+msgid "Text size"
+msgstr ""
+
+#: applet.js:1487
+msgid "On"
+msgstr ""
+
+#: applet.js:1620
+msgid "Menu"
+msgstr ""
+
+#: applet.js:1646
+msgid "Edit menu"
 msgstr ""
 
 #. metadata.json->name
@@ -161,16 +375,8 @@ msgid ""
 "type"
 msgstr ""
 
-#. settings-schema.json->h1->description
-msgid "View"
-msgstr ""
-
 #. settings-schema.json->view->description
 msgid "Open as"
-msgstr ""
-
-#. settings-schema.json->view->options
-msgid "Window"
 msgstr ""
 
 #. settings-schema.json->window-width->units
@@ -194,24 +400,8 @@ msgstr ""
 msgid "Window height (0 = automatic)"
 msgstr ""
 
-#. settings-schema.json->spacing->description
-msgid "Spacing"
-msgstr ""
-
-#. settings-schema.json->spacing->options
-msgid "Compact"
-msgstr ""
-
-#. settings-schema.json->spacing->options
-msgid "Cozy"
-msgstr ""
-
-#. settings-schema.json->spacing->options
-msgid "Comfy"
-msgstr ""
-
-#. settings-schema.json->category-names->description
-msgid "Category names"
+#. settings-schema.json->space->description
+msgid "Spacing (0 = compact, 100 = airy)"
 msgstr ""
 
 #. settings-schema.json->category-names->options
@@ -231,11 +421,23 @@ msgid "Show apps as"
 msgstr ""
 
 #. settings-schema.json->apps-as->options
-msgid "Grid"
+msgid "List in columns"
 msgstr ""
 
 #. settings-schema.json->apps-as->options
-msgid "List"
+msgid "List, one app per line"
+msgstr ""
+
+#. settings-schema.json->app-order->description
+msgid "Order of the apps"
+msgstr ""
+
+#. settings-schema.json->app-order->options
+msgid "By category"
+msgstr ""
+
+#. settings-schema.json->app-order->options
+msgid "A to Z, without categories"
 msgstr ""
 
 #. settings-schema.json->names-window->description
@@ -250,41 +452,12 @@ msgstr ""
 msgid "Keep the taskbar visible in full screen"
 msgstr ""
 
-#. settings-schema.json->text-size->units
-msgid "%"
-msgstr ""
-
 #. settings-schema.json->text-size->description
-msgid "Text size"
-msgstr ""
-
-#. settings-schema.json->icon-size->description
-#. settings-schema.json->menu-icon-size->description
-msgid "Icon size"
-msgstr ""
-
-#. settings-schema.json->icon-size->options
-msgid "Small"
-msgstr ""
-
-#. settings-schema.json->icon-size->options
-msgid "Medium"
-msgstr ""
-
-#. settings-schema.json->icon-size->options
-msgid "Large"
+msgid "Text size (%)"
 msgstr ""
 
 #. settings-schema.json->all-folders->description
 msgid "Also show Documents, Music, Pictures and Videos"
-msgstr ""
-
-#. settings-schema.json->h2->description
-msgid "Look"
-msgstr ""
-
-#. settings-schema.json->look->description
-msgid "Style"
 msgstr ""
 
 #. settings-schema.json->look->tooltip
@@ -294,27 +467,7 @@ msgid ""
 msgstr ""
 
 #. settings-schema.json->look->options
-msgid "Calm"
-msgstr ""
-
-#. settings-schema.json->look->options
 msgid "Detailed, with the dial and app details"
-msgstr ""
-
-#. settings-schema.json->theme->description
-msgid "Theme"
-msgstr ""
-
-#. settings-schema.json->theme->options
-msgid "Dark"
-msgstr ""
-
-#. settings-schema.json->theme->options
-msgid "Light"
-msgstr ""
-
-#. settings-schema.json->theme->options
-msgid "Paper"
 msgstr ""
 
 #. settings-schema.json->accent->description
@@ -349,41 +502,8 @@ msgstr ""
 msgid "Background tint, from the accent colour"
 msgstr ""
 
-#. settings-schema.json->tint->options
-#. settings-schema.json->live->options
-msgid "Off"
-msgstr ""
-
-#. settings-schema.json->tint->options
-msgid "Soft"
-msgstr ""
-
-#. settings-schema.json->tint->options
-msgid "Strong"
-msgstr ""
-
-#. settings-schema.json->icon-style->description
-msgid "Icons"
-msgstr ""
-
-#. settings-schema.json->icon-style->options
-msgid "Matching tiles"
-msgstr ""
-
 #. settings-schema.json->icon-style->options
 msgid "Desktop icons"
-msgstr ""
-
-#. settings-schema.json->corners->description
-msgid "Corners"
-msgstr ""
-
-#. settings-schema.json->corners->options
-msgid "Round"
-msgstr ""
-
-#. settings-schema.json->corners->options
-msgid "Square"
 msgstr ""
 
 #. settings-schema.json->animation->description
@@ -392,22 +512,6 @@ msgstr ""
 
 #. settings-schema.json->animation->options
 msgid "No animation"
-msgstr ""
-
-#. settings-schema.json->animation->options
-msgid "Fade"
-msgstr ""
-
-#. settings-schema.json->animation->options
-msgid "Slide"
-msgstr ""
-
-#. settings-schema.json->animation->options
-msgid "Zoom"
-msgstr ""
-
-#. settings-schema.json->live->description
-msgid "Live background"
 msgstr ""
 
 #. settings-schema.json->live->options

@@ -53,6 +53,14 @@ const TINTS = {off: [0, 0], soft: [.16, .07], strong: [.34, .16]};
 const SPACING = {compact: [72, 46, 2, 6, 8, 10, 0, 2], cozy: [84, 48, 4, 8, 10, 12, 0, 8], comfy: [100, 58, 10, 14, 14, 18, 12, 14]};
 // the same for the calm look
 const CALM = {compact: [48, 44, 2, 14, 14, 22, 0, 9], cozy: [52, 46, 3, 18, 16, 24, 5, 11], comfy: [60, 52, 4, 24, 20, 28, 12, 15]};
+// icon size in the grid: size of a pinned icon, and of one in the list
+const PINS = [[28, 19], [34, 22], [46, 26], [60, 34], [72, 41]], LISTED = [[28, 18], [34, 22], [46, 29], [60, 37], [72, 45]];
+// what the sliders offer: from, to, step, and the value a new menu has
+const RANGE = {iconSize: [28, 72, 2, 46], spacing: [0, 100, 5, 50], textSize: [85, 145, 5, 100]};
+// until version 1.5 these two had three choices each. Old name: new name, and what the choices are now
+const WERE = {'icon-size': ['icon-pixels', {small: 34, medium: 46, large: 60}], 'spacing': ['space', {compact: 0, cozy: 50, comfy: 100}]};
+// spacing: extra height of a line in a list
+const LINES = [[0, 0], [50, 4], [100, 16]];
 const LEAST = [880, 560];       // smallest window
 const SIZES = [85, 100, 115, 130, 145];
 const FIRST = ['internet', 'accessories', 'development', 'office', 'graphics', 'multimedia'];
@@ -83,6 +91,13 @@ function found(name, s) {
 // The label's real width: its font is only settled once its style has been worked out.
 const wide = l => { l.ensure_style(); return l.get_preferred_width(-1)[1]; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// the value at x on a line through these points
+const along = (points, x) => { const i = clamp(points.findIndex(p => p[0] >= x), 1, points.length - 1), [a, b] = [points[i - 1], points[i]]; return Math.round(a[1] + (b[1] - a[1]) * (clamp(x, points[0][0], points[points.length - 1][0]) - a[0]) / (b[0] - a[0])); };
+// spacing from 0 (compact) over 50 (cozy) to 100 (comfy), and on in the same direction
+const spaced = (t, v) => { const [a, b, k] = v < 50 ? [t.compact, t.cozy, v / 50] : [t.cozy, t.comfy, v / 50 - 1]; return a.map((n, i) => Math.round(n + (b[i] - n) * k)); };
+// a value the slider can have, whatever the settings file says
+const sane = (v, prop) => Number.isFinite(v) ? clamp(v, RANGE[prop][0], RANGE[prop][1]) : RANGE[prop][3];
+const byName = (a, b) => a.name.localeCompare(b.name, undefined, {sensitivity: 'base', ignorePunctuation: true});
 
 function draw(w, h, paint) {
     const a = new St.DrawingArea({width: w, height: h});
@@ -119,7 +134,7 @@ function loadApps() {
     walk(appsys.get_tree().get_root_directory(), null);
     const rank = g => { const i = FIRST.indexOf(g.id.toLowerCase()); return i < 0 ? 99 : i; };
     const all = [...groups.values()].filter(g => g.apps.length);
-    all.forEach(g => { g.apps.sort((a, b) => a.name.localeCompare(b.name, undefined, {sensitivity: 'base', ignorePunctuation: true})); g.sys = SYSTEM.includes(g.id); });
+    all.forEach(g => { g.apps.sort(byName); g.sys = SYSTEM.includes(g.id); });
     return [all.filter(g => !g.sys).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)), all.filter(g => g.sys).sort((a, b) => SYSTEM.indexOf(a.id) - SYSTEM.indexOf(b.id))];
 }
 
@@ -183,10 +198,12 @@ class Deck {
         this.full = applet.view == 'full';
         this.area = this.full ? applet.area(monitor) : monitor;      // where the menu may be
         this.fits = applet.fits(monitor);
-        [this.ic, this.pin] = {small: [34, 22], large: [60, 34]}[applet.iconSize] || [46, 26];      // app list, pinned apps
+        this.ic = applet.now('iconSize');      // in the app list
+        this.pin = along(PINS, this.ic);
         this.calm = applet.look != 'full';      // flat, no dial, quiet colours
-        const roomy = this.full && applet.spacing != 'compact' && monitor.height / global.ui_scale >= 1200;
-        [this.topH, this.botH, this.air, this.sep, this.gap, this.pad, this.more, this.rowMore] = (this.calm ? CALM : SPACING)[roomy ? 'comfy' : applet.spacing] || SPACING.cozy;
+        const room = applet.now('spacing'), roomy = this.full && monitor.height / global.ui_scale >= 1200;      // a big full screen has room for more
+        [this.topH, this.botH, this.air, this.sep, this.gap, this.pad, this.more, this.rowMore] = spaced(this.calm ? CALM : SPACING, !roomy ? room : room < 50 ? room * 2 : 70 + room * .6);
+        this.lineMore = along(LINES, room);      // in a list
         this.names = this.full ? applet.namesFull : applet.namesWindow;
         this.c = Object.assign({}, THEMES[applet.theme] || THEMES.dark);
         this.lightIcons = applet.theme != 'dark';
@@ -203,6 +220,9 @@ class Deck {
         this.R = applet.corners == 'square' ? 3 : 18;
         this.q = applet.corners == 'square' ? 2 : 10;
         this.groups = applet.groups || (applet.groups = loadApps());
+        // without categories: everything in one, without a heading
+        this.flat = applet.order == 'az';
+        if (this.flat) this.groups = this.groups.az || (this.groups.az = this.groups.map(p => p.length ? [{id: 'az', name: '', apps: [].concat(...p.map(g => g.apps)).sort(byName)}] : []));
         this.apps = [].concat(...this.groups.map(p => [].concat(...p.map(g => g.apps))));
         this.measure();
         this.build();
@@ -218,9 +238,10 @@ class Deck {
     measure() {
         const ui = global.ui_scale, m = this.area;
         const num = (x, or) => Number.isFinite(x) && x > 0 ? x : or;
-        let fs = clamp(num(this.a.textSize, 100), SIZES[0], SIZES[SIZES.length - 1]) / 100, W, H;
+        const held = this.a.sliding;      // while a slider moves, the window keeps its size
+        let fs = this.a.now('textSize') / 100, W, H;
         this.panelH = 0;
-        this.top = this.a.heads == 'top' || this.calm && this.a.heads == 'auto';
+        this.top = this.flat || this.a.heads == 'top' || this.calm && this.a.heads == 'auto';
         if (this.full) {
             this.Z = Math.min(1, m.width / ui / 1600, m.height / ui / 900);
             W = m.width / ui / this.Z; H = m.height / ui / this.Z;
@@ -234,47 +255,51 @@ class Deck {
             this.lw = Math.round((this.calm ? 230 : 300) * Math.max(1, fs * .9));
             this.fs = fs;
             const top = mh / this.Z, wide = Math.min(1880, mw / this.Z), base = 890 + Math.max(0, fs - 1) * 260;
-            // the smallest window that shows every app without scrolling and keeps a wide shape
-            for (W = Math.min(1450, wide); ; W = Math.min(W + 50, wide)) {
+            // one app per line always scrolls: a narrow, tall window
+            if (this.single) { W = Math.min(LEAST[0] * Math.max(1, fs), wide); H = W * 1.15; }
+            // otherwise the smallest window that shows every app without scrolling and keeps a wide shape
+            else for (W = Math.min(1450, wide); ; W = Math.min(W + 50, wide)) {
                 H = this.need(W);
                 if (H <= Math.min(top, W * .62) || W >= wide) break;
             }
-            for (const w of [W + 50, W + 100].map(x => Math.min(x, wide))) if (this.need(w) < H - 40) { W = w; H = this.need(w); break; }
+            if (!this.single) for (const w of [W + 50, W + 100].map(x => Math.min(x, wide))) if (this.need(w) < H - 40) { W = w; H = this.need(w); break; }
             H = Math.min(top, Math.max(H, base));
-            const winW = num(this.a.winW, 0), winH = num(this.a.winH, 0);
+            const winW = held ? held.W : num(this.a.winW, 0), winH = held ? held.H : num(this.a.winH, 0);
             if (winW || winH) {
                 if (winW) W = clamp(winW, LEAST[0], mw / this.Z);
                 this.lw = this.calm ? Math.round(clamp(W * .19, 200, this.lw)) : Math.round(clamp(W * .24, 250, this.lw));
-                if (this.a.heads == 'auto' && !this.calm) this.top = W < 1300;
-                H = clamp(winH || Math.max(this.need(W), 700), LEAST[1], top);
+                if (this.a.heads == 'auto' && !this.calm && !this.flat) this.top = W < 1300;
+                H = clamp(winH || Math.max(this.single ? W * 1.15 : this.need(W), 700), LEAST[1], top);
             }
         }
         this.fs = fs; this.W = W; this.H = H;
-        if (this.a.heads != 'auto' || this.calm) return;
+        if (this.a.heads != 'auto' || this.calm || this.flat) return;
         // above in a narrow window, where the column would cost too much width; otherwise whichever scrolls less
         this.top = false; const side = this.need(W);
         this.top = true; const above = this.need(W);
         this.top = W < 1300 ? !(side <= H && above > H) : side > H && above < side;
     }
-    get asList() { return this.a.shape == 'list'; }
+    get asList() { return this.a.shape == 'list' || this.a.shape == 'columns'; }
+    get single() { return this.a.shape == 'list'; }      // one app per line
     get pinIc() { return this.pin * this.fs; }
     get pinH() { return this.rowMore + (31 + Math.max(0, this.pin - 26)) * this.fs; }      // height of a pinned app
-    get listIc() { return Math.round(clamp(this.ic * .62, 22, 40)); }
+    get listIc() { return along(LISTED, this.ic); }
     get headW() { return this.top ? 0 : 7.3 * 16 * this.fs; }      // category names stand beside the apps,
     get headH() { return this.top ? 27 * this.fs : 0; }            // or above them
+    get pageH() { return this.flat ? 0 : this.headH; }      // the results have a heading in any case
     gridW(W) { return W - 2 * this.pad - this.lw - this.gap - 38 - this.headW; }
     cols(W, page, names) {
         const few = this.asList ? 2 : 3;
-        let n = this.asList ? clamp(Math.floor(this.gridW(W) / (190 * this.fs)), 1, 8) : clamp(Math.floor(this.gridW(W) / (names ? Math.max(76 * this.fs, this.ic * 1.5) : this.ic * 1.45)), 3, 18);
+        let n = this.single ? 1 : this.asList ? clamp(Math.floor(this.gridW(W) / (190 * this.fs)), 1, 8) : clamp(Math.floor(this.gridW(W) / (names ? Math.max(76 * this.fs, this.ic * 1.5) : this.ic * 1.45)), 3, 18);
         const lines = k => this.groups[page].reduce((t, g) => t + Math.ceil(g.apps.length / k), 0);
         while (n > few && lines(n - 1) == lines(n)) n--;
         return [n, lines(n)];
     }
     get chrome() { return 2 * this.pad + this.topH + this.botH + 2 * this.gap; }
-    least(names) { return this.asList ? Math.max(30 * this.fs, this.listIc + 8) + this.more / 2 : (names ? 39 * this.fs + this.ic + 9 : this.ic * 1.42) + this.more; }      // height of one line of apps
+    least(names) { return this.asList ? Math.max(30 * this.fs, this.listIc + 8) + this.lineMore : (names ? 39 * this.fs + this.ic + 9 : this.ic * 1.42) + this.more; }      // height of one line of apps
     need(W) {
         const [, l] = this.cols(W, 0, this.names), g = this.groups[0].length;
-        return l * this.least(this.names) + g * (2 * this.air + 1 + this.headH) + (g - 1) * this.sep + this.chrome + 2;
+        return l * this.least(this.names) + g * (2 * this.air + 1 + this.pageH) + (g - 1) * this.sep + this.chrome + 2;
     }
 
     // ---- building blocks
@@ -448,7 +473,7 @@ class Deck {
             return b;
         };
         round(this.full ? 'xsi-view-restore' : 'xsi-view-fullscreen', this.full ? _('Back to window') : _('Full screen'), () => this.a.change('view', this.full ? 'window' : 'full'));
-        this.gear = round('xsi-preferences', _('Menu settings'), () => this.panel ? this.closePanel() : this.openPanel());
+        this.gear = round('xsi-preferences', _('Menu settings'), () => this.panel ? this.closePanel() : this.openPanel(true));
         // In a narrow window with large text the clock, then the number of results, give way to what is typed.
         const spare = x - (14 + 176 * fs) - 20 - 170 * fs, showClock = !this.calm && spare > 56 * fs, showCount = spare - (showClock ? 56 * fs : 0) > 14 + 150 * fs * .6;
         if (!this.calm) {
@@ -539,7 +564,7 @@ class Deck {
 
     buildPage(i, x, y, w, h, cardStyle) {
         const groups = this.groups[i], list = this.asList, names = list || i == 1 || this.names, nameH = 39 * this.fs;
-        const [N, lines] = this.cols(this.W, i, names), least = this.least(names), {air, sep} = this, edge = 2 * air + 1 + this.headH;
+        const [N, lines] = this.cols(this.W, i, names), least = this.least(names), {air, sep} = this, edge = 2 * air + 1 + this.pageH;
         const room = h - sep * (groups.length - 1) - edge * groups.length;
         const fill = Math.floor(room / Math.max(1, lines)), th = list ? least : Math.max(least, Math.min(fill, names ? nameH + 88 : 110, Math.max(least, this.full ? 999 : least * 1.15))), ch = Math.max(th, Math.min(fill, th + (list ? 4 : this.calm ? 20 : 50)));
         const total = lines * ch + edge * groups.length + sep * (groups.length - 1), scroll = total > h + 1, cw = this.gridW(this.W) / N;
@@ -552,12 +577,12 @@ class Deck {
         const spare = scroll || this.calm ? 0 : Math.max(0, room - lines * ch) / groups.length;       // share what is left, so rows fill the page
         const gw = w - (scroll ? 22 : 0), tw = list ? cw - 4 : names ? cw : Math.min(cw, th);
         let top = 0;
-        const at = {i, N, list, names, nameH, cw, tw, th, ch, ic, gw, edge, cardStyle, col};
+        const at = {i, N, list, names, nameH, cw, tw, th, ch, ic, gw, edge, resEdge: 2 * air + 1 + this.headH, cardStyle, col};
         for (const g of groups) {
             const gl = Math.ceil(g.apps.length / N), gh = gl * ch + edge + spare;
             const card = new St.Widget({width: this.P(gw), height: this.P(gh), style: cardStyle});
             col.add_actor(card);
-            this.heading(card, g.name, gw);
+            if (!this.flat) this.heading(card, g.name, gw);
             g.apps.forEach((app, j) => { const t = this.makeTile(card, at, app, j, top); app.tile = app.wall = t; this.tiles.push(t); });
             top += gh + sep;
         }
@@ -571,11 +596,16 @@ class Deck {
     heading(card, name, w) { return this.text(card, 22, this.air + (this.top ? 3 : 10), this.top ? w - 44 : this.headW - 18, 0, name, `color: ${this.calm ? this.c.mut : this.c.soft}; ${this.T(this.calm ? .87 : .95)}`); }
     makeTile(card, at, app, j, top) {
         const {N, list, names, nameH, cw, tw, th, ch, ic} = at;
-        const cx = 12 + this.headW + (j % N) * cw, cy = this.air + this.headH + (ch - th) / 2 + Math.floor(j / N) * ch;
+        const cx = 12 + this.headW + (j % N) * cw, cy = this.air + (card === at.card ? this.headH : this.pageH) + (ch - th) / 2 + Math.floor(j / N) * ch;
         const t = new St.Widget({x: this.P(cx + (cw - tw) / 2), y: this.P(cy), width: this.P(tw), height: this.P(th) - 1, reactive: true, accessible_name: app.name});
         card.add_actor(t);
         const iy = list ? (th - 1 - ic) / 2 : names ? (th - ic - nameH - 1) / 2 : (th - ic) / 2;
-        if (list) t._l = this.text(t, 18 + ic, (th - 1) / 2 - 10.5 * this.fs, tw - ic - 26, 0, '', '');
+        if (list) {
+            // one app per line leaves room for what the app does
+            const all = tw - ic - 26, w = this.single && all > 420 * this.fs ? Math.min(all * .42, 300 * this.fs) : all, ty = (th - 1) / 2 - 10.5 * this.fs;
+            t._l = this.text(t, 18 + ic, ty, w, 0, '', '');
+            if (w < all) { t._d = this.text(t, 18 + ic + w + 16, ty, all - w - 16, 0, '', ''); t._d.opacity = 165; }
+        }
         else if (names) t._l = this.text(t, 1, iy + ic + 3, tw - 2, nameH - 4, '', this.T(.84), 'c', 2);
         if (t._l) t._l.ensure_style();
         Object.assign(t, {_run: () => this.launch(t._app), _page: at.i, _x: cx + cw / 2, _y: top + cy + th / 2, _h: th, _iy: iy});
@@ -594,6 +624,7 @@ class Deck {
         t.insert_child_at_index(icon, 0);
         if (!t._l) return;
         t._l.text = app.name;
+        if (t._d) t._d.text = app.desc;
         t._mk = null;
         if (!at.list) t.height = this.P(at.th) - 1 - (t._l.clutter_text.get_preferred_width(-1)[1] <= this.P(at.tw - 2) ? this.P((at.nameH - 4) / 2) : 0);
     }
@@ -617,7 +648,7 @@ class Deck {
         this.resTiles = null;
         if (!n) return;
         card._title.text = this.guess ? _('Did you mean') : _('Results');
-        card.height = this.P(Math.ceil(n / at.N) * at.ch + at.edge);
+        card.height = this.P(Math.ceil(n / at.N) * at.ch + at.resEdge);
         // A fast computer does all of them here. A slow one shows the best matches first and adds the others in small steps,
         // which typing the next letter calls off.
         const tiles = this.resTiles = [];
@@ -648,7 +679,7 @@ class Deck {
     }
 
     // How many lines of results there is room for
-    resLines(v) { return Math.max(1, Math.floor((this.U(v.height) - v._at.edge) / v._at.ch)); }
+    resLines(v) { return Math.max(1, Math.floor((this.U(v.height) - v._at.resEdge) / v._at.ch)); }
     // Colours the letters that match, except on Detailed's chosen app, which has that colour behind it.
     // Clutter leaves out a colour that starts with the first letter, so a character without width goes before it.
     letters(t) {
@@ -661,7 +692,7 @@ class Deck {
     // anew is what costs a slow computer the most.
     resCard(v, at, most) {
         if (at.card) return at.card;
-        const card = at.card = new St.Widget({visible: false, width: this.P(at.gw), height: this.P(most * at.ch + at.edge), style: at.cardStyle + (this.calm ? '' : `border: 1px solid ${this.c.b};`)});
+        const card = at.card = new St.Widget({visible: false, width: this.P(at.gw), height: this.P(most * at.ch + at.resEdge), style: at.cardStyle + (this.calm ? '' : `border: 1px solid ${this.c.b};`)});
         card.set_position(v.x, v.y);
         this.root.insert_child_above(card, v);
         card._title = this.heading(card, '', at.gw);
@@ -682,7 +713,7 @@ class Deck {
     }
     // After closing, a long list of results isn't kept
     trim() {
-        for (const p of this.pages) for (const t of (p._at.slots || []).splice(24)) { t.destroy(); t._app = t._run = t._l = null; }
+        for (const p of this.pages) for (const t of (p._at.slots || []).splice(24)) { t._app = t._run = t._l = t._d = null; t.destroy(); }
     }
 
     buildBottom(p, w) {
@@ -760,16 +791,20 @@ class Deck {
         const o = new St.Widget({style: `border: 2px solid ${this.c.b}; border-radius: ${this.F(this.R + 8)}; background-color: ${fade(this.c.f, .18)};`});
         const l = new St.Label({style: `background-color: ${this.c.f}; color: ${this.c.on}; border-radius: ${this.F(this.q)}; padding: 6px 14px; ${this.T(1.2)}`});
         this.a.shade.add_actor(o); this.a.shade.add_actor(l);
-        this.drag = {g, x, y, o, l, W: this.W, H: this.H};
-        // Listens on the whole screen: right after the outline appears, events can miss the menu for a moment.
-        this.drag.id = global.stage.connect('captured-event', (s, e) => {
+        this.follow({g, x, y, o, l, W: this.W, H: this.H, to: at => this.dragTo(at), end: keep => this.dragEnd(keep)}, [x, y]);
+    }
+    // Follows the mouse until the button is let go, or Esc calls it off.
+    follow(d, from) {
+        this.drag = d;
+        // Listens on the whole screen: right after something new appears, events can miss the menu for a moment.
+        d.id = global.stage.connect('captured-event', (s, e) => {
             const t = e.type(), at = e.get_coords();
-            if (t == Clutter.EventType.KEY_PRESS && e.get_key_symbol() == Clutter.KEY_Escape) this.dragEnd(false);
-            else if (t == Clutter.EventType.BUTTON_RELEASE) { this.dragTo(at); this.dragEnd(true); }
-            else if (t == Clutter.EventType.MOTION) { if (e.get_state() & Clutter.ModifierType.BUTTON1_MASK) this.dragTo(at); else this.dragEnd(true); }
+            if (t == Clutter.EventType.KEY_PRESS && e.get_key_symbol() == Clutter.KEY_Escape) d.end(false);
+            else if (t == Clutter.EventType.BUTTON_RELEASE) { d.to(at); d.end(true); }
+            else if (t == Clutter.EventType.MOTION) { if (e.get_state() & Clutter.ModifierType.BUTTON1_MASK) d.to(at); else d.end(true); }
             return Clutter.EVENT_STOP;
         });
-        this.dragTo([x, y]);
+        d.to(from);
     }
     dragTo([x, y]) {
         const d = this.drag, m = this.mon, k = this.Z * global.ui_scale, mid = this.a.orientation == St.Side.LEFT || this.a.orientation == St.Side.RIGHT ? 2 : 1;
@@ -789,6 +824,49 @@ class Deck {
         d.o.destroy(); d.l.destroy();
         this.cursor(null);
         if (keep && Math.abs(d.W - this.W) + Math.abs(d.H - this.H) > 6) this.a.resize(Math.round(d.W), Math.round(d.H));
+    }
+
+    // ---- pinning: drag an app from the list to the pinned ones, a line shows where it goes
+    carry(t, at) {
+        const a = t._app, add = w => { this.a.shade.add_actor(w); return w; };
+        this._pressed = null;
+        this.finish();      // all the pinned apps have to be there
+        this.hover(null);
+        this.tip.hide();
+        t.opacity = 90;
+        const zone = add(new St.Widget()), line = add(new St.Widget({visible: false, style: `background-color: ${this.c.b}; border-radius: ${this.F(2)};`})), pic = add(this.icon(a, this.ic * this.Z));
+        const [x, y] = this.left.get_transformed_position(), o = this.calm ? this.P(6) : 0;      // Calm has no card, so the outline keeps clear of the text
+        zone.set_position(Math.round(x) - o, Math.round(y) - o); zone.set_size(this.left.width + 2 * o, this.left.height + 2 * o);
+        this.follow({a, t, zone, line, pic, shown: this.rows.map(r => r._app).filter(Boolean), to: p => this.carryTo(p), end: keep => this.carryEnd(keep)}, at);
+    }
+    carryTo([x, y]) {
+        const d = this.drag, z = d.zone, half = this.P(this.ic) / 2, r = this.rows[0], [rx, ry] = r.get_transformed_position(), n = d.shown.length;
+        d.pic.set_position(Math.round(x - half), Math.round(y - half));
+        const over = x >= z.x && x < z.x + z.width && y >= z.y && y < z.y + z.height;
+        if (d.over !== over) {
+            d.over = d.line.visible = over;
+            z.style = `border: 2px solid ${over ? this.c.b : fade(this.c.b, .4)}; border-radius: ${this.F(this.R)}; ${over ? `background-color: ${fade(this.c.f, .12)};` : ''}`;
+        }
+        // in a full list the last place is the one of the last app, otherwise the new one would be out of sight
+        d.k = clamp(Math.round((y - ry) / r.height), 0, n == this.rows.length && !d.shown.includes(d.a) ? n - 1 : n);
+        const h = Math.max(2, this.P(3));
+        d.line.set_position(Math.round(rx) + this.P(8), Math.round(ry + d.k * r.height - h / 2)); d.line.set_size(r.width - 2 * this.P(8), h);
+    }
+    carryEnd(keep) {
+        const {a, t, id, zone, line, pic, shown, over, k} = this.drag;
+        this.drag = null;
+        global.stage.disconnect(id);
+        for (const w of [zone, line, pic]) w.destroy();
+        t.opacity = 255;
+        if (keep && over) this.pinAt(a, shown, k);
+        this.look();
+    }
+    // Pins an app before the k-th of those shown, or moves it there. Pinned apps there is no room for keep their order.
+    pinAt(a, shown, k) {
+        const was = AppFavorites.getAppFavorites().getFavorites().map(f => f.get_id()), ids = was.filter(i => i != a.id);
+        const rest = shown.filter(x => x !== a), at = k - (shown.slice(0, k).includes(a) ? 1 : 0);
+        ids.splice(at < rest.length ? ids.indexOf(rest[at].id) : rest.length ? ids.indexOf(rest[rest.length - 1].id) + 1 : 0, 0, a.id);
+        if (ids.join() != was.join()) global.settings.set_strv('favorite-apps', ids);      // in one go: the list is redrawn once
     }
 
     // ---- live background: only while the menu is open and nothing is typed
@@ -905,7 +983,7 @@ class Deck {
         this.arc.ease({rotation_angle_z: this.spin, duration: 1100, mode: Clutter.AnimationMode.EASE_OUT_CUBIC});
     }
     closed() {
-        if (this.drag) this.dragEnd(false);
+        if (this.drag) this.drag.end(false);
         if (this.live) { this.pause(); this.live.hide(); }
         this.closePanel(); this.closeMenu(); this.hover(null);
         for (const k in this.timers) GLib.source_remove(this.timers[k]);
@@ -921,7 +999,7 @@ class Deck {
     destroy() {
         this.closed();
         // The script engine can hold on to an old menu for a while, so leave nothing in it to hold.
-        const empty = a => { for (const k of a.get_children()) empty(k); for (const k of ['_run', '_enter', '_app', '_l', '_ic', '_t', '_k', '_label', '_place']) if (a[k]) a[k] = null; };
+        const empty = a => { for (const k of a.get_children()) empty(k); for (const k of ['_run', '_enter', '_app', '_l', '_d', '_ic', '_t', '_k', '_label', '_place', '_slide']) if (a[k]) a[k] = null; };
         if (this.resTiles) for (const t of this.resTiles) t._app.tile = t._app.wall;
         for (const t of this.tiles) if (t._app.wall === t) t._app.tile = t._app.wall = null;
         empty(this.root);
@@ -1170,7 +1248,7 @@ class Deck {
 
     // ---- mouse
     _under(src) {
-        for (let a = src; a && a !== this.root; a = a.get_parent()) if (a._run || a._app || a._grip) return a;
+        for (let a = src; a && a !== this.root; a = a.get_parent()) if (a._run || a._app || a._grip || a._slide) return a;
         return null;
     }
     hover(a) {
@@ -1256,6 +1334,11 @@ class Deck {
             if (at == this._at) return Clutter.EVENT_PROPAGATE;       // the menu moved, not the mouse
             this._at = at;
             this.byMouse = true;
+            const t = this._pressed;
+            if (t && t._app && t === t._app.tile && e.get_state() & Clutter.ModifierType.BUTTON1_MASK) {
+                const [x, y] = e.get_coords(), [px, py] = this._down;
+                if (Math.max(Math.abs(x - px), Math.abs(y - py)) > Gtk.Settings.get_default().gtk_dnd_drag_threshold * global.ui_scale) { this.carry(t, [x, y]); return Clutter.EVENT_STOP; }
+            }
             if (!this.calm) this.track(...e.get_coords());
             const now = this._under(src);
             if (now === this._hot) { if (this.timers.aim && (this._aim || this._waits)) this.settle(); } else this.hover(now);
@@ -1265,12 +1348,19 @@ class Deck {
             if (!this.root.contains(src)) { this.a.close(); return Clutter.EVENT_STOP; }
             if (this.pages.some(p => p.get_vscroll_bar().contains(src))) return Clutter.EVENT_PROPAGATE;
             this._pressed = this._under(src);
+            this._down = e.get_coords();
             if (this.menu && !this.menu.contains(src)) { this.closeMenu(); this._pressed = null; }
             if (this.panel && !this.panel.contains(src) && this._pressed !== this.gear) { this.closePanel(); this._pressed = null; }
             if (this._pressed && this._pressed._grip && e.get_button() == 1) {
                 const g = this._pressed._grip;
                 this._pressed = null;
                 if (e.get_click_count() == 2) this.a.resize(0, 0); else this.dragStart(g, e.get_coords());
+                return Clutter.EVENT_STOP;
+            }
+            if (this._pressed && this._pressed._slide && e.get_button() == 1) {
+                const b = this._pressed;
+                this._pressed = null;
+                this.slide(b, e.get_coords());
                 return Clutter.EVENT_STOP;
             }
             return !this.entry.contains(src);
@@ -1286,6 +1376,15 @@ class Deck {
         if (type == Clutter.EventType.SCROLL && e.get_state() & Clutter.ModifierType.CONTROL_MASK) {
             const d = e.get_scroll_direction();
             if (d == Clutter.ScrollDirection.UP) this.a.size(1); else if (d == Clutter.ScrollDirection.DOWN) this.a.size(-1);
+            return Clutter.EVENT_STOP;
+        }
+        // the wheel over a slider: one step at a time
+        const on = type == Clutter.EventType.SCROLL && this.panel && this._under(src);
+        if (on && on._slide) {
+            const {prop} = on._slide, [lo, hi, step] = RANGE[prop], w = e.get_scroll_direction(), by = w == Clutter.ScrollDirection.UP ? step : w == Clutter.ScrollDirection.DOWN ? -step : 0;
+            const v = clamp(this.a.now(prop) + by, lo, hi);
+            this.knobs[prop](v);
+            this.a.change(prop, v);
             return Clutter.EVENT_STOP;
         }
         return Clutter.EVENT_PROPAGATE;
@@ -1326,70 +1425,186 @@ class Deck {
     }
     closeMenu() { if (!this.menu) return; this.menu.destroy(); this.menu = null; this.look(); }
 
-    // ---- settings
-    openPanel() {
+    // ---- settings: pictures of the looks and themes on top, and below them cards with what belongs together
+    openPanel(soft) {
         this.closePanel();
         this.look();
         this.tip.hide();
-        // two columns of up to 8 lines, smaller where the window is too small for them
-        const a = this.a, room = this.H - this.pad - this.topH - 8 - 10, k = Math.min(1, (room - 12) / ((44 + 8 * 42) * this.fs), (this.W - 2 * this.pad) / (2 * 27 * 16 * this.fs));
-        const c = this.c, fs = this.fs * k, w = 27 * 16 * fs, rh = 42 * fs, nm = this.full ? 'namesFull' : 'namesWindow';
-        const row = (label, prop, ...opts) => [label, opts.map(([k, n]) => [n, () => a.change(prop, k), a[prop] == k])];
+        const a = this.a, c = this.c, M = 14, G = 12, cw = 410, rh = 36, hd = 32, end = 8;
+        const top = hd + 66 + 26 + 10, looks = hd + 6 * rh + end, win = hd + 2 * rh + end, apps = hd + (4 - (this.flat ? 1 : 0) - (this.asList ? 1 : 0)) * rh + end, size = looks + win - apps, W = 2 * (cw + M) + G, H = 2 * (M + G) + top + looks + win;
+        // smaller where the window is too small for it, and over the search field if it has to be
+        const held = a.sliding, f = held ? held.f : Math.min(this.fs, (this.H - 2 * this.pad) / H, (this.W - 2 * this.pad) / W), k = f / this.fs;
+        this.panelF = f;
+        this.knobs = {};
+        const x = held ? held.x : Math.max(this.pad, this.W - this.pad - 12 - W * f), y = held ? held.y : Math.max(this.pad, Math.min(this.pad + this.topH + 8, this.H - this.pad - H * f));
+        const p = this.panel = this.box(this.root, x, y, W * f, H * f, `background-color: ${c.solid}; border: 1px solid ${c.line}; border-radius: ${this.F(this.R)}; box-shadow: 0 ${this.F(6)} ${this.F(28)} rgba(0,0,0,${this.lightIcons ? .3 : .55}); ${this.T(k)}`, {reactive: true});
+        const pick = (label, prop, ...opts) => [label, opts.map(([v, n]) => [n, () => a.change(prop, v), a[prop] == v])];
+        const flip = (label, prop) => [label, {on: !!a[prop], run: () => a.change(prop, !a[prop])}];
+        const range = (label, prop, unit) => [label, {prop, unit}];
         const step = d => a.resize(Math.round(this.W + d * 90), Math.round(this.H + d * 60));
-        const look = [
-            row(_('Style'), 'look', ['calm', _('Calm')], ['full', _('Detailed')]),
-            row(_('Theme'), 'theme', ['dark', _('Dark')], ['light', _('Light')], ['paper', _('Paper')]),
+        const L = M, R = M + cw + G, y1 = M + top + G;
+        const card = (left, y, h, title, rows, each) => {
+            this.box(p, left * f, y * f, cw * f, h * f, `background-color: ${c.card}; border-radius: ${this.F(this.q + 2)};`);
+            this.text(p, (left + 16) * f, (y + 9) * f, (cw - 32) * f, 0, title, `color: ${c.mut}; ${this.T(.87 * k)}`);
+            (rows || []).forEach((r, i) => this.setting(p, left * f, (y + hd + i * (each || rh)) * f, cw * f, (each || rh) * f, f, r));
+        };
+        card(L, M, top, _('Style'));
+        this.previews(p, L, M + hd, cw, f, _('Style'), 'look', [['calm', _('Calm')], ['full', _('Detailed')]]);
+        card(R, M, top, _('Theme'));
+        this.previews(p, R, M + hd, cw, f, _('Theme'), 'theme', [['dark', _('Dark')], ['light', _('Light')], ['paper', _('Paper')]]);
+        card(L, y1, looks, _('Look'), [
             [_('Accent')],
-            row(_('Background tint'), 'tint', ['off', _('Off')], ['soft', _('Soft')], ['strong', _('Strong')]),
-            row(_('Icons'), 'iconStyle', ['tiles', _('Matching tiles')], ['desktop', _('Desktop')]),
-            row(_('Corners'), 'corners', ['round', _('Round')], ['square', _('Square')]),
-            row(_('Open and close'), 'animation', ['off', _('Off')], ['fade', _('Fade')], ['slide', _('Slide')], ['zoom', _('Zoom')]),
-            row(_('Live background'), 'live', ['off', _('Off')], ['orbit', 'Orbit'], ['drift', 'Drift'], ['glow', 'Glow'])
-        ], layout = [
-            row(_('View'), 'view', ['window', _('Window')], ['full', _('Full screen')]),
-            this.full ? row(_('Taskbar'), 'bar', [true, _('Shown')], [false, _('Hidden')]) : [_('Window size'), [['−', () => step(-1)], [`${Math.round(this.W)} × ${Math.round(this.H)}`, null], ['+', () => step(1)], [_('Auto'), () => a.resize(0, 0), !a.winW && !a.winH]]],
-            row(_('Spacing'), 'spacing', ['compact', _('Compact')], ['cozy', _('Cozy')], ['comfy', _('Comfy')]),
-            row(_('Icon size'), 'iconSize', ['small', _('Small')], ['medium', _('Medium')], ['large', _('Large')]),
-            row(_('Category names'), 'heads', ['auto', _('Auto')], ['side', _('Beside')], ['top', _('Above')]),
-            row(_('Apps'), 'shape', ['grid', _('Grid')], ['list', _('List')]),
-            ...a.shape == 'list' ? [] : [row(_('App names'), nm, [false, _('Off')], [true, _('On')])],
-            [_('Text size'), [['A−', () => a.size(-1)], [a.textSize + '%', null], ['A+', () => a.size(1)]]]
-        ];
-        const head = 44 * fs, h = head + 8 * rh + 12;
-        const p = this.panel = this.box(this.root, Math.max(this.pad, this.W - this.pad - 12 - 2 * w), this.pad + this.topH + 8, 2 * w, h, `background-color: ${c.raised}; border: 1px solid ${c.line}; border-radius: ${this.F(this.R)}; ${this.T(k)}`, {reactive: true});
-        this.box(p, w, 16, 1, h - 32, `background-color: ${c.line};`);
-        this.options(p, 0, w, head, rh, fs, _('Look'), look);
-        this.options(p, w, w, head, rh, fs, _('Layout'), layout);
+            pick(_('Background tint'), 'tint', ['off', _('Off')], ['soft', _('Soft')], ['strong', _('Strong')]),
+            pick(_('Icons'), 'iconStyle', ['tiles', _('Matching tiles')], ['desktop', _('Desktop')]),
+            pick(_('Corners'), 'corners', ['round', _('Round')], ['square', _('Square')]),
+            pick(_('Open and close'), 'animation', ['off', _('Off')], ['fade', _('Fade')], ['slide', _('Slide')], ['zoom', _('Zoom')]),
+            pick(_('Live background'), 'live', ['off', _('Off')], ['orbit', 'Orbit'], ['drift', 'Drift'], ['glow', 'Glow'])
+        ]);
+        card(L, y1 + looks + G, win, _('Window'), [
+            pick(_('View'), 'view', ['window', _('Window')], ['full', _('Full screen')]),
+            this.full ? flip(_('Taskbar'), 'bar') : [_('Window size'), [['−', () => step(-1)], [`${Math.round(this.W)} × ${Math.round(this.H)}`, null], ['+', () => step(1)], [_('Auto'), () => a.resize(0, 0), !a.winW && !a.winH]]]
+        ]);
+        card(R, y1, apps, _('Apps'), [
+            pick(_('Show as'), 'shape', ['grid', _('Grid')], ['columns', _('Columns')], ['list', _('List')]),
+            pick(_('Order'), 'order', ['groups', _('Categories')], ['az', _('A to Z')]),
+            // only what has an effect now
+            ...this.flat ? [] : [pick(_('Category names'), 'heads', ['auto', _('Auto')], ['side', _('Beside')], ['top', _('Above')])],
+            ...this.asList ? [] : [flip(_('App names'), this.full ? 'namesFull' : 'namesWindow')]
+        ]);
+        card(R, y1 + apps + G, size, _('Size'), [range(_('Icon size'), 'iconSize', ''), range(_('Spacing'), 'spacing', '%'), range(_('Text size'), 'textSize', '%')], (size - hd - end) / 3);
+        if (!soft || !Main.animations_enabled) return;
+        p.opacity = 0;
+        p.ease({opacity: 255, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
     }
-    // One column of settings: a heading, and lines with a name on the left and the choices on the right
-    options(p, left, w, head, rh, fs, title, rows) {
-        const c = this.c, a = this.a;
-        this.text(p, left + 16, head / 2 - 6 * fs, w - 32, 0, title, `color: ${c.mut};`);
-        const label = (n, y) => this.text(p, left + 16, y + rh / 2 - 10.5 * fs, w / 2, 0, n, `color: ${c.tx};`);
-        rows.forEach(([n, opts], i) => {
-            const y = head + i * rh, sh = 34 * fs;
-            label(n, y);
-            if (!opts) { this.accents(p, left + w, y, rh); return; }
-            const seg = this.box(p, 0, y + (rh - sh) / 2, 10, sh, `background-color: ${c.seg}; border-radius: ${this.F(this.q)};`);
-            let x = this.P(3);
-            for (const [t, run, on] of opts) {
-                const b = this.box(seg, 0, 3, 10, sh - 6, `border-radius: ${this.F(Math.max(1, this.q - 2))}; ${on ? `background-color: ${c.pick};` : ''}`, {accessible_name: `${n}: ${t}`}), l = new St.Label({text: t, style: `color: ${on || !run ? c.hi : c.mut};`});
-                b.add_actor(l);
-                b.width = wide(l) + this.P(24);
-                b.x = x; x += b.width;
-                l.set_position(this.P(12), Math.round((b.height - l.get_preferred_height(-1)[1]) / 2));
-                if (!run) continue;
-                this.hot(b, run, b.style, on ? b.style : b.style + `background-color: ${fade(c.pick, .6)};`);
-                b._enter = hot => { l.style = `color: ${on || hot ? c.hi : c.mut};`; };
-            }
-            seg.width = x + this.P(3);
-            seg.x = this.P(left + w - 16) - seg.width;
+    // One line: a name on the left and on the right the choices, a switch, a slider or the accent colours.
+    setting(p, left, y, w, rh, f, [n, what]) {
+        const c = this.c, right = left + w - 16 * f;
+        this.text(p, left + 16 * f, y + rh / 2 - 10.5 * f, w * .4, 0, n, `color: ${c.tx};`);
+        if (!what) this.accents(p, right, y, rh, f);
+        else if (what.prop) this.slider(p, right, y, rh, f, n, what);
+        else if (Array.isArray(what)) this.choices(p, right, y, rh, f, n, what);
+        else {
+            const {on, run} = what, h = 22 * f, b = this.box(p, right - 42 * f, y + (rh - h) / 2, 42 * f, h, `background-color: ${on ? c.f : c.seg}; border: 1px solid ${on ? c.b : c.line}; border-radius: ${this.F(this.a.corners == 'square' ? 2 : h / 2)};`, {accessible_name: `${n}: ${on ? _('On') : _('Off')}`});
+            const s = h - 8 * f, knob = this.box(b, on ? 42 * f - s - 5 * f : 3 * f, 3 * f, s, s, `background-color: ${on ? c.on : c.mut}; border-radius: ${this.F(this.a.corners == 'square' ? 1 : s / 2)};`);
+            knob.set_pivot_point(.5, .5);
+            this.hot(b, run);
+            b._enter = hot => knob.ease({scale_x: hot ? 1.15 : 1, scale_y: hot ? 1.15 : 1, duration: 150, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        }
+    }
+    choices(p, right, y, rh, f, n, opts) {
+        const c = this.c, sh = 30 * f, seg = this.box(p, 0, y + (rh - sh) / 2, 10, sh, `background-color: ${c.seg}; border-radius: ${this.F(this.q)};`);
+        let x = this.P(3);
+        for (const [t, run, on] of opts) {
+            const b = this.box(seg, 0, 3, 10, sh - 6, `border-radius: ${this.F(Math.max(1, this.q - 2))}; ${on ? `background-color: ${c.f};` : ''}`, {accessible_name: `${n}: ${t}`}), l = new St.Label({text: t, style: `color: ${on ? c.on : run ? c.mut : c.hi};`});
+            b.add_actor(l);
+            b.width = wide(l) + this.P(22 * f);
+            b.x = x; x += b.width;
+            l.set_position(this.P(11 * f), Math.round((b.height - l.get_preferred_height(-1)[1]) / 2));
+            if (!run) continue;
+            this.hot(b, run, b.style, on ? b.style : b.style + `background-color: ${c.hover};`);
+            b._enter = hot => { l.style = `color: ${on ? c.on : hot ? c.hi : c.mut};`; };
+        }
+        seg.width = x + this.P(3);
+        seg.x = this.P(right) - seg.width;
+    }
+    // Small drawings of the menu, as it would look with that choice
+    previews(p, left, y, w, f, n, prop, opts) {
+        const c = this.c, a = this.a, gap = 10, tw = (w - 32 - gap * (opts.length - 1)) / opts.length, h = 66;
+        opts.forEach(([v, t], i) => {
+            const on = a[prop] == v, x = (left + 16 + i * (tw + gap)) * f, st = col => `border: 2px solid ${col}; border-radius: ${this.F(this.q)};`;
+            const b = this.hot(this.box(p, x, y * f, tw * f, (h + 26) * f, null, {accessible_name: `${n}: ${t}`}), () => a.change(prop, v));
+            const frame = this.box(b, 0, 0, tw * f, h * f, st(on ? c.b : c.line)), at = Math.round(2 * global.ui_scale) + this.P(1);
+            const pic = this.mini(frame.width - 2 * at, frame.height - 2 * at, prop == 'look' ? v : a.look, prop == 'theme' ? v : a.theme);
+            pic.set_position(at, at);
+            frame.add_actor(pic);
+            const l = this.text(b, 0, (h + 4) * f, tw * f, 0, t, `color: ${on ? c.hi : c.mut};`, 'c');
+            b._enter = hot => { if (on) return; frame.style = st(hot ? c.mut : c.line); l.style = `text-align: center; color: ${hot ? c.hi : c.mut};`; };
         });
     }
-    accents(p, right, y, rh) {
-        const c = this.c, a = this.a, s = 26, keys = Object.keys(ACCENTS);
+    mini(w, h, look, theme) {
+        const c = THEMES[theme] || THEMES.dark, accent = (ACCENTS[this.a.accent] || ACCENTS.arc)[theme == 'dark' ? 0 : 2], round = this.a.corners == 'square' ? .3 : 1;
+        return draw(w, h, cr => {
+            const u = h / 60, W = w / u, lw = W * .27, calm = look != 'full';
+            cr.scale(u, u);
+            const box = (x, y, bw, bh, r, col, al) => {
+                r = Math.min(r * round, bw / 2, bh / 2);
+                cr.newSubPath();
+                [[x + bw - r, y + r, -.5], [x + bw - r, y + bh - r, 0], [x + r, y + bh - r, .5], [x + r, y + r, 1]].forEach(([cx, cy, q]) => cr.arc(cx, cy, r, q * Math.PI, (q + .5) * Math.PI));
+                cr.closePath(); cr.setSourceRGBA(...rgb(col), al || 1); cr.fill();
+            };
+            const icons = (x, y, bw, lines) => { const n = Math.floor(bw / 10), s = bw / n; for (let j = 0; j < lines; j++) for (let i = 0; i < n - (j % 2 ? 2 : 0); i++) box(x + i * s + (s - 5) / 2, y + j * 9, 5, 5, 1.5, i || j ? c.mut : accent, i || j ? .75 : 1); };
+            box(0, 0, W, 60, 6, c.solid);
+            const rx = 5 + lw + 4, rw = W - rx - 5;
+            if (calm) {
+                box(5, 5, 7, 7, 3.5, c.mut); box(14, 7, lw * .5, 3, 1.5, c.soft);
+                box(rx, 5, rw, 8, 2.5, c.card);
+                for (let i = 0; i < 4; i++) { box(5, 19 + i * 8, 4.5, 4.5, 1.2, i ? c.mut : accent); box(12, 20 + i * 8, lw * (i % 2 ? .42 : .6), 2.5, 1.2, c.soft, .8); }
+                icons(rx, 19, rw, 4);
+            } else {
+                box(5, 5, lw, 9, 3, c.card); box(rx, 5, rw, 9, 3, c.card);
+                box(5, 17, lw, 38, 3, c.card);
+                cr.newSubPath(); cr.setLineWidth(1.6); cr.setSourceRGB(...rgb(accent)); cr.arc(5 + lw / 2, 27, 6, -.5 * Math.PI, 1.1 * Math.PI); cr.stroke();
+                for (let i = 0; i < 3; i++) box(5 + lw * .18, 38 + i * 5, lw * .64, 2.2, 1.1, c.mut, .8);
+                box(rx, 17, rw, 17.5, 3, c.card); box(rx, 37, rw, 18, 3, c.card);
+                icons(rx + 2, 19, rw - 4, 2); icons(rx + 2, 39, rw - 4, 2);
+            }
+        });
+    }
+    slider(p, right, y, rh, f, n, {prop, unit}) {
+        const c = this.c, a = this.a, [lo, hi, , usual] = RANGE[prop], w = 196 * f, s = 16 * f, h = rh, tw = 46 * f, px = v => this.P(s / 2) + (b.width - 2 * this.P(s / 2)) * (v - lo) / (hi - lo);
+        const num = this.text(p, right - tw, y + rh / 2 - 10.5 * f, tw, 0, '', `color: ${c.hi};`, 'r');
+        const b = this.box(p, right - tw - 6 * f - w, y + (rh - h) / 2, w, h, null, {reactive: true}), r = k => `border-radius: ${this.F(this.a.corners == 'square' ? 1 : k)};`, mid = h / 2;
+        this.box(b, s / 2, mid - 2 * f, w - s, 4 * f, `background-color: ${c.line}; ${r(2 * f)}`);
+        const fill = this.box(b, s / 2, mid - 2 * f, 1, 4 * f, `background-color: ${c.b}; ${r(2 * f)}`);
+        const tick = this.box(b, 0, mid + 7 * f, 2, 4 * f, `background-color: ${c.mut};`);       // where a new menu has it
+        tick.x = Math.round(px(usual) - tick.width / 2);
+        const knob = this.box(b, 0, mid - s / 2, s, s, `background-color: ${c.b}; border: 2px solid ${c.card}; ${r(s / 2)}`);
+        knob.set_pivot_point(.5, .5);
+        b._enter = hot => knob.ease({scale_x: hot ? 1.2 : 1, scale_y: hot ? 1.2 : 1, duration: 150, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        const set = v => { knob.x = Math.round(px(v) - knob.width / 2); fill.width = Math.max(1, Math.round(px(v)) - fill.x); num.text = v + unit; b.accessible_name = `${n}: ${v}${unit}`; };
+        b._slide = {prop, px};
+        this.knobs[prop] = set;
+        set(a.now(prop));
+        if (a.sliding && a.sliding.prop == prop) knob.set_scale(1.2, 1.2);
+    }
+    // Moving a slider changes the menu at once, where the computer is fast enough for that, and otherwise when the mouse lets
+    // go. Each time the menu is built anew, so what has to outlast that is kept by the applet: the value, and the size of the
+    // window and the panel, which stay as they are until the end. So the slider never runs away from under the mouse.
+    slide(b, at) {
+        const a = this.a, {prop, px} = b._slide, [lo, hi, step] = RANGE[prop], from = a.now(prop), x0 = b.get_transformed_position()[0] + px(lo), len = px(hi) - px(lo);
+        const off = at[0] - x0 - (px(from) - px(lo)), grab = Math.abs(off) <= this.P(10 * this.panelF) ? off : 0;      // taken beside its middle it doesn't jump
+        const s = a.sliding = {prop, v: from, W: this.W, H: this.H, f: this.panelF, x: this.U(this.panel.x), y: this.U(this.panel.y)};
+        let built = from, soon = 0;
+        const d = {
+            to: ([x]) => {
+                const v = grab && x == at[0] ? from : clamp(Math.round((lo + (x - grab - x0) / len * (hi - lo)) / step) * step, lo, hi);
+                if (v === s.v) return;
+                s.v = v;
+                a.deck.knobs[prop](v);
+                if (soon || a.took > 90) return;
+                soon = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 40, () => {
+                    soon = 0;
+                    if (s.v !== built) { built = s.v; a.refresh(); }
+                    return GLib.SOURCE_REMOVE;
+                });
+            },
+            end: keep => {
+                global.stage.disconnect(d.id);
+                if (soon) GLib.source_remove(soon);
+                a.sliding = a.deck.drag = null;
+                if (keep && s.v !== from) { a.change(prop, s.v); return; }
+                a.deck.knobs[prop](from);
+                if (built !== from) a.refresh();
+                a.deck.look();
+            }
+        };
+        this.tip.hide();
+        this.follow(d, at);
+    }
+    accents(p, right, y, rh, f) {
+        const c = this.c, a = this.a, s = 24 * f, keys = Object.keys(ACCENTS);
         keys.forEach((k, i) => {
-            const on = a.accent == k, b = this.hot(this.box(p, right - 20 - (keys.length - i) * (s + 9) + 9, y + (rh - s) / 2, s, s, `background-color: ${ACCENTS[k][this.lightIcons ? 2 : 0]}; border-radius: ${this.F(s / 2)}; border: ${on ? 3 : 0}px solid ${c.hi};`, {accessible_name: k}), () => a.change('accent', k));
+            const on = a.accent == k, b = this.hot(this.box(p, right - (keys.length - i) * (s + 10 * f) + 10 * f, y + (rh - s) / 2, s, s, `background-color: ${ACCENTS[k][this.lightIcons ? 2 : 0]}; border-radius: ${this.F(s / 2)}; border: ${on ? 3 : 0}px solid ${c.hi};`, {accessible_name: k}), () => a.change('accent', k));
             b.set_pivot_point(.5, .5);
             b._enter = hot => b.ease({scale_x: hot ? 1.2 : 1, scale_y: hot ? 1.2 : 1, duration: 180, mode: Clutter.AnimationMode.EASE_OUT_BACK});
             b._tip = k[0].toUpperCase() + k.slice(1);
@@ -1408,13 +1623,15 @@ class ArcDeckApplet extends Applet.TextIconApplet {
         this.deck = null;
         this.groups = null;
         this.shade = null;
-        this.redo = this.soon = this.claim = 0;
+        this.redo = this.soon = this.claim = this.took = 0;
+        this.sliding = null;
         this.files = new Map();         // path: is it missing?
         this.faces = new Set();         // the pictures that come with the menu
         this.user = AccountsService.UserManager.get_default().get_user(GLib.get_user_name());
 
         const s = this.settings = new Settings.AppletSettings(this, metadata.uuid, instanceId), look = () => this.refresh();
-        const own = [['view', 'view'], ['full-panel', 'bar'], ['apps-as', 'shape'], ['names-window', 'namesWindow'], ['names-full', 'namesFull'], ['text-size', 'textSize'], ['theme', 'theme'], ['accent', 'accent'], ['corners', 'corners'], ['live', 'live'], ['all-folders', 'allFolders'], ['icon-size', 'iconSize'], ['spacing', 'spacing'], ['category-names', 'heads'], ['window-width', 'winW'], ['window-height', 'winH'], ['tint', 'tint'], ['icon-style', 'iconStyle'], ['animation', 'animation']];
+        const own = [['view', 'view'], ['full-panel', 'bar'], ['apps-as', 'shape'], ['names-window', 'namesWindow'], ['names-full', 'namesFull'], ['text-size', 'textSize'], ['theme', 'theme'], ['accent', 'accent'], ['corners', 'corners'], ['live', 'live'], ['all-folders', 'allFolders'], ['icon-pixels', 'iconSize'], ['space', 'spacing'], ['app-order', 'order'], ['category-names', 'heads'], ['window-width', 'winW'], ['window-height', 'winH'], ['tint', 'tint'], ['icon-style', 'iconStyle'], ['animation', 'animation']];
+        this.carryOver();
         for (const [k, p] of own) s.bind(k, p, p == 'animation' ? null : look);
         this.own = own.map(o => o[0]);
         s.bind('look', 'look', () => { this.swapLook(); look(); });
@@ -1574,7 +1791,8 @@ class ArcDeckApplet extends Applet.TextIconApplet {
         this.shade.set_size(global.stage.width, global.stage.height);
         Main.uiGroup.set_child_above_sibling(this.shade, null);
         this.shade.show();
-        if (!Main.pushModal(this.shade)) { this.shade.hide(); deck.root.set({opacity: 255, translation_y: 0, scale_x: 1, scale_y: 1}); return; }
+        // as a popup, or Cinnamon 6.8 keeps the shortcut that closes it to itself
+        if (!Main.pushModal(this.shade, undefined, undefined, Cinnamon.ActionMode ? Cinnamon.ActionMode.POPUP : undefined)) { this.shade.hide(); deck.root.set({opacity: 255, translation_y: 0, scale_x: 1, scale_y: 1}); return; }
         this.active = true;
         this.actor.add_style_pseudo_class('active');
         deck.opened(true, turn);
@@ -1646,14 +1864,40 @@ class ArcDeckApplet extends Applet.TextIconApplet {
             this.redo = 0;
             if (!this.isOpen) { this.drop(); return GLib.SOURCE_REMOVE; }
             const d = this.deck, keep = {query: d.query, page: d.page, byMouse: d.byMouse, panel: !!d.panel}, mon = d.mon;
+            const began = GLib.get_monotonic_time(), drag = this.sliding ? d.drag : null;
+            if (drag) d.drag = null;      // a slider being moved goes on in the new one
             global.stage.set_key_focus(this.shade);
             d.destroy();
             this.make(mon, keep);
+            this.deck.drag = drag;
             this.deck.opened(false);
+            this.took = (GLib.get_monotonic_time() - began) / 1000;
             return GLib.SOURCE_REMOVE;
         });
     }
+    // The value of a slider's setting, also while it is being moved
+    now(prop) { return this.sliding && this.sliding.prop == prop ? this.sliding.v : sane(this[prop], prop); }
     change(prop, value) { if (this[prop] === value) return; this[prop] = value; if (prop == 'look') this.swapLook(); this.refresh(); }
+    // Takes over what was chosen before the sliders came, for both looks.
+    carryOver() {
+        const s = this.settings, kept = s.getValue('looks') || {}, old = Object.keys(WERE);
+        for (const k of old) {
+            const [to, now] = WERE[k], v = now[s.getValue(k)];
+            if (v == null) continue;
+            s.setValue(to, v);
+            s.setValue(k, '');
+            if (k == 'icon-size' && s.getValue('apps-as') == 'list') s.setValue('apps-as', 'columns');      // what the list was then
+        }
+        let some = false;
+        for (const look of ['calm', 'full']) for (const k of old) if (kept[look] && k in kept[look]) {
+            const [to, now] = WERE[k], v = now[kept[look][k]];
+            if (v != null) kept[look][to] = v;
+            if (k == 'icon-size' && kept[look]['apps-as'] == 'list') kept[look]['apps-as'] = 'columns';
+            delete kept[look][k];
+            some = true;
+        }
+        if (some) s.setValue('looks', JSON.parse(JSON.stringify(kept)));
+    }
     // Calm and Detailed each have their own settings. Those of the look in use are in the normal places, the other look's
     // are kept in 'looks' until it is chosen. At the very first start both get what is set then.
     swapLook() {
@@ -1661,7 +1905,7 @@ class ArcDeckApplet extends Applet.TextIconApplet {
         if (kept.now == now) return;
         const next = kept.now && kept[now];
         s.setValue('looks', {now, [other]: Object.fromEntries(this.own.map(k => [k, s.getValue(k)]))});
-        if (next) for (const k of this.own) if (k in next) s.setValue(k, next[k]);
+        if (next) for (const k of this.own) s.setValue(k, k in next ? next[k] : s.getDefaultValue(k));      // what came later starts as in a new menu
     }
     resize(w, h) { this.winW = w; this.winH = h; this.refresh(); }
     size(d) {

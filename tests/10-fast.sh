@@ -1,7 +1,7 @@
 # Fast presses of the Windows key: is every press noticed, and how long until the menu can be seen?
 D="$A.deck"; v() { js "String($1)" | sed "s/^(true, '\"\?//;s/\"\?')\$//"; }
 xdotool mousemove 5 5; gsettings set org.cinnamon.desktop.interface icon-theme Mint-Y-Teal
-js "$A.accent='fern';$A.iconStyle='desktop';$A.iconSize='large';$A.spacing='compact';$A.animation='${ANIM:-zoom}';$A.winW=1142;$A.winH=1211;$A.open()">/dev/null; sleep 2; js "$A.close()">/dev/null; sleep .8
+js "$A.accent='fern';$A.iconStyle='desktop';$A.iconSize=60;$A.spacing=0;$A.animation='${ANIM:-zoom}';$A.winW=1142;$A.winH=1211;$A.open()">/dev/null; sleep 2; js "$A.close()">/dev/null; sleep .8
 js "(()=>{const a=$A,now=()=>GLib.get_monotonic_time()/1000;global.L=[];global.cost={};
  const wrap=(o,n,l)=>{const f=o[n];o[n]=function(...x){const t=now();try{return f.apply(this,x)}finally{(global.cost[l]=global.cost[l]||[]).push(now()-t)}}};
  const o=a.open.bind(a),c=a.close.bind(a);

@@ -3,7 +3,7 @@ D="$A.deck"; v() { js "String($1)" | sed "s/^(true, '\"\?//;s/\"\?')\$//"; }; at
 ok() { [ "$2" = "$3" ] && echo "pass  $1" || echo "FAIL  $1: got $2, want $3"; }
 printf '[Desktop Entry]\nType=Application\nName=Aaa New App\nExec=true\nIcon=gimp\nCategories=Office;\n' > "$HOME/.local/share/applications/aaa-new.desktop"
 gsettings set org.cinnamon.desktop.interface icon-theme Mint-Y-Teal; sleep 2.5
-js "$A.accent='fern';$A.iconSize='small';$A.open()">/dev/null; sleep 1.5; shot everyday
+js "$A.accent='fern';$A.iconSize=34;$A.open()">/dev/null; sleep 1.5; shot everyday
 B="t=>{const w=a=>[a].concat(...a.get_children().map(w)); return w(t).some(i=>i.style&&i.style.includes('background-gradient'))}"
 echo "apps drawn: $(v "$D.tiles.length")"; ok "all on a tile" "$(v "$D.tiles.filter($B).length==$D.tiles.length")" true
 ok "app without its own picture is there, on a tile" "$(v "(t=>!!t&&($B)(t))($D.tiles.find(t=>t._app.name=='Aaa New App'))")" true

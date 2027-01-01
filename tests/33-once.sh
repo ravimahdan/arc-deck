@@ -5,7 +5,7 @@ q "$D.launch=a=>{global.ran=a.name}"
 xdotool type libre; sleep .5; shot libre; n=$(v "$D.hits.length"); N=$(v "$D.pages[0]._at.N"); echo "      $n matches, $N in a line"
 ok "the pinned apps stay" "$(v "$D.lt.text+'|'+$pins")" "Pinned|$P"; ok "each match once" "$(v "[$D.resTiles.length,new Set($D.resTiles.map(t=>t._app.id)).size].join()")" "$n,$n"
 ok "the first one is selected, and nothing on the left" "$(v "[$D.sel===$D.hits[0],$D.resTiles[0]._state,$D.rows.filter(r=>(r.style||'').includes('background')).length]")" "true,2,0"
-ok "matching letters in colour" "$(v "$D.resTiles[1]._mk.includes('\">Libre</span>')")" true; ok "numbers on the left only while they open the pins" "$(v "$D.calm||!$D.rows[0]._k.visible")" true; xdotool type o; sleep .3; ok "also after one more letter" "$(v "$D.resTiles[1]._mk.includes('\">LibreO</span>')")" true; xdotool key BackSpace; sleep .3
+ok "matching letters in colour" "$(v "$D.resTiles[1]._mk.includes('\">Libre</span>')")" true; ok "numbers on the left only while they open the pins" "$(v "$D.calm||!$D.rows[0]._k.visible")" true; xdotool type o; sleep .3; ok "also after one more letter" "$(v "$D.resTiles[1]._mk.includes('\">LibreO</span>')")" true; xdotool key 22; sleep .3
 xdotool key Right; sleep .15; ok "right: the next one" "$(v "$i")" 1; xdotool key Left; sleep .15; ok "left: back" "$(v "$i")" 0
 xdotool key Down; sleep .15; ok "down: a line lower" "$(v "$i")" $((N < n ? N : 1)); xdotool key Up; sleep .15; ok "up: back" "$(v "$i")" 0
 xdotool key Up; sleep .15; ok "up from the first: the last" "$(v "$i")" $((n-1)); xdotool key Right; sleep .15; ok "right stops there" "$(v "$i")" $((n-1)); xdotool key Down; sleep .15; ok "down from the last: the first" "$(v "$i")" 0
