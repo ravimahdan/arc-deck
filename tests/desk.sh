@@ -23,7 +23,7 @@ env -i PATH=/usr/bin:/bin HOME="$H" USER="$USER" LANG=en_US.UTF-8 DISPLAY=$D XDG
   export A="imports.ui.appletManager.getRunningInstancesForUuid(\"arc-deck@ravimahdan\")[0]"
   shot() { python3 "$R/tests/shot.py" "$W/shots/$1.png"; }
   mem() { sleep 1; awk "/^(Pss_Anon|Private_Dirty):/{printf \"%s%d \", \$1, \$2}" /proc/$C/smaps_rollup; echo "$1"; }
-  js "imports.gi.GLib.get_real_name=()=>\"Sam Taylor\"; typeof $A==\"object\"&&$A.refresh()" >/dev/null      # not the name of whoever runs this
+  js "imports.gi.GLib.get_real_name=()=>\"Sam Taylor\"; global.pic=\"$HOME/.face\"; typeof $A==\"object\"&&($A.user={get_icon_file:()=>global.pic},$A.loadPhoto(),$A.refresh())" >/dev/null      # not the name of whoever runs this
   [ -n "$LOOK" ] && js "$A.change(\"look\",\"$LOOK\")" >/dev/null
   sleep 1
   . "$IN"

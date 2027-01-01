@@ -12,7 +12,7 @@ press() { xdotool mousemove $(at "$1"); sleep .25; xdotool click 1; sleep .5; }
 start; ok "list is at its end" "$(v "(a=>a.value>200&&a.value+a.page_size>=a.upper-2)($D.pages[0].get_vscroll_bar().get_adjustment())")" true
 press "$D.tabs[1]"; ok "System" "$(v "[$A.isOpen,$D.shown,global.ran]")" "true,1,"; press "$D.tabs[0]"; ok "Apps" "$(v "[$A.isOpen,$D.shown,global.ran]")" "true,0,"
 start; press "$D.gear"; ok "settings" "$(v "[$A.isOpen,!!$D.panel,global.ran]")" "true,true,"; shot gear; press "$D.gear"
-start; press "$D.photo.get_parent()"; ok "profile" "$(v "global.ran")" "cmd cinnamon-settings user"
+start; press "$D.photo.get_parent()"; ok "profile" "$(v "global.ran")" "cmd cinnamon-settings,user"
 start; press "$D.entry"; ok "search box" "$(v "[$A.isOpen,global.ran]")" "true,"
 start; press "$D.topBox.get_children().find(k=>k._tip&&k!==$D.gear)"; ok "full screen" "$(v "[$A.isOpen,$A.view,global.ran]")" "true,full,"
 js "$A.close()">/dev/null; sleep .4; ok "closes cleanly" "$(v "Main.modalCount")" 0

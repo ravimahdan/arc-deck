@@ -1,0 +1,456 @@
+# Arc Deck, a start menu for Cinnamon.
+# This file is distributed under the same license as the arc-deck@ravimahdan package (GPL-3.0).
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: arc-deck@ravimahdan 1.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2027-01-01 05:55+0530\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: applet.js:356
+msgid "Arc Deck menu"
+msgstr ""
+
+#: applet.js:385 applet.js:412
+msgid "Account details"
+msgstr ""
+
+#: applet.js:447
+msgid "Back to window"
+msgstr ""
+
+#. settings-schema.json->view->options
+#: applet.js:447 applet.js:1300
+msgid "Full screen"
+msgstr ""
+
+#: applet.js:448
+msgid "Menu settings"
+msgstr ""
+
+#: applet.js:459
+msgid "Apps"
+msgstr ""
+
+#: applet.js:459
+msgid "System"
+msgstr ""
+
+#: applet.js:477
+msgid "Search apps and places"
+msgstr ""
+
+#: applet.js:480
+msgid "Just start typing"
+msgstr ""
+
+#: applet.js:519
+msgid "Alt + number"
+msgstr ""
+
+#: applet.js:614 applet.js:955
+msgid "Did you mean"
+msgstr ""
+
+#: applet.js:614
+msgid "Results"
+msgstr ""
+
+#: applet.js:685
+msgid "Shut Down"
+msgstr ""
+
+#: applet.js:685
+msgid "Log Out"
+msgstr ""
+
+#: applet.js:685
+msgid "Lock Screen"
+msgstr ""
+
+#: applet.js:955
+msgid "Best matches"
+msgstr ""
+
+#: applet.js:955
+msgid "No app matches"
+msgstr ""
+
+#: applet.js:955
+msgid "Pinned"
+msgstr ""
+
+#: applet.js:959
+#, javascript-format
+msgid "%d app"
+msgid_plural "%d apps"
+msgstr[0] ""
+msgstr[1] ""
+
+#: applet.js:959
+#, javascript-format
+msgid "%d place"
+msgid_plural "%d places"
+msgstr[0] ""
+msgstr[1] ""
+
+#: applet.js:961
+#, javascript-format
+msgid "%s, %s"
+msgstr ""
+
+#: applet.js:995 applet.js:1002
+msgid "Nothing found"
+msgstr ""
+
+#: applet.js:996 applet.js:1003
+msgid "Press Enter to open this folder"
+msgstr ""
+
+#: applet.js:996 applet.js:1003
+msgid "Try another word"
+msgstr ""
+
+#: applet.js:1062
+msgid "Open"
+msgstr ""
+
+#: applet.js:1268
+msgid "Unpin"
+msgstr ""
+
+#: applet.js:1268
+msgid "Pin"
+msgstr ""
+
+#: applet.js:1270
+msgid "Run with dedicated GPU"
+msgstr ""
+
+#: applet.js:1272
+msgid "Add to panel"
+msgstr ""
+
+#: applet.js:1274
+msgid "Add to desktop"
+msgstr ""
+
+#: applet.js:1275
+msgid "Properties"
+msgstr ""
+
+#: applet.js:1276
+msgid "Uninstall"
+msgstr ""
+
+#. settings-schema.json->h1->description
+#: applet.js:1300
+msgid "View"
+msgstr ""
+
+#. settings-schema.json->view->options
+#: applet.js:1300
+msgid "Window"
+msgstr ""
+
+#: applet.js:1301
+msgid "Taskbar"
+msgstr ""
+
+#: applet.js:1301
+msgid "Shown"
+msgstr ""
+
+#: applet.js:1301
+msgid "Hidden"
+msgstr ""
+
+#: applet.js:1301
+msgid "Window size"
+msgstr ""
+
+#. metadata.json->name
+msgid "Arc Deck"
+msgstr ""
+
+#. metadata.json->description
+msgid ""
+"A fast start menu that shows every app at once and lights up matches as you "
+"type"
+msgstr ""
+
+#. settings-schema.json->view->description
+msgid "Open as"
+msgstr ""
+
+#. settings-schema.json->window-width->units
+#. settings-schema.json->window-height->units
+#. settings-schema.json->menu-icon-size->units
+msgid "px"
+msgstr ""
+
+#. settings-schema.json->window-width->description
+msgid "Window width (0 = automatic)"
+msgstr ""
+
+#. settings-schema.json->window-width->tooltip
+#. settings-schema.json->window-height->tooltip
+msgid ""
+"0 picks a size that shows every app. You can also drag the edges of the "
+"menu."
+msgstr ""
+
+#. settings-schema.json->window-height->description
+msgid "Window height (0 = automatic)"
+msgstr ""
+
+#. settings-schema.json->spacing->description
+msgid "Spacing"
+msgstr ""
+
+#. settings-schema.json->spacing->options
+msgid "Compact"
+msgstr ""
+
+#. settings-schema.json->spacing->options
+msgid "Cozy"
+msgstr ""
+
+#. settings-schema.json->spacing->options
+msgid "Comfy"
+msgstr ""
+
+#. settings-schema.json->category-names->description
+msgid "Category names"
+msgstr ""
+
+#. settings-schema.json->category-names->options
+msgid "Automatic"
+msgstr ""
+
+#. settings-schema.json->category-names->options
+msgid "Beside the apps"
+msgstr ""
+
+#. settings-schema.json->category-names->options
+msgid "Above the apps"
+msgstr ""
+
+#. settings-schema.json->apps-as->description
+msgid "Show apps as"
+msgstr ""
+
+#. settings-schema.json->apps-as->options
+msgid "Grid"
+msgstr ""
+
+#. settings-schema.json->apps-as->options
+msgid "List"
+msgstr ""
+
+#. settings-schema.json->names-window->description
+msgid "Show app names in the window"
+msgstr ""
+
+#. settings-schema.json->names-full->description
+msgid "Show app names in full screen"
+msgstr ""
+
+#. settings-schema.json->full-panel->description
+msgid "Keep the taskbar visible in full screen"
+msgstr ""
+
+#. settings-schema.json->text-size->units
+msgid "%"
+msgstr ""
+
+#. settings-schema.json->text-size->description
+msgid "Text size"
+msgstr ""
+
+#. settings-schema.json->icon-size->description
+#. settings-schema.json->menu-icon-size->description
+msgid "Icon size"
+msgstr ""
+
+#. settings-schema.json->icon-size->options
+msgid "Small"
+msgstr ""
+
+#. settings-schema.json->icon-size->options
+msgid "Medium"
+msgstr ""
+
+#. settings-schema.json->icon-size->options
+msgid "Large"
+msgstr ""
+
+#. settings-schema.json->all-folders->description
+msgid "Also show Documents, Music, Pictures and Videos"
+msgstr ""
+
+#. settings-schema.json->h2->description
+msgid "Look"
+msgstr ""
+
+#. settings-schema.json->look->description
+msgid "Style"
+msgstr ""
+
+#. settings-schema.json->look->options
+msgid "Calm"
+msgstr ""
+
+#. settings-schema.json->look->options
+msgid "Detailed, with the dial and app details"
+msgstr ""
+
+#. settings-schema.json->theme->description
+msgid "Theme"
+msgstr ""
+
+#. settings-schema.json->theme->options
+msgid "Dark"
+msgstr ""
+
+#. settings-schema.json->theme->options
+msgid "Light"
+msgstr ""
+
+#. settings-schema.json->theme->options
+msgid "Paper"
+msgstr ""
+
+#. settings-schema.json->accent->description
+msgid "Accent colour"
+msgstr ""
+
+#. settings-schema.json->accent->options
+msgid "Arc"
+msgstr ""
+
+#. settings-schema.json->accent->options
+msgid "Ember"
+msgstr ""
+
+#. settings-schema.json->accent->options
+msgid "Fern"
+msgstr ""
+
+#. settings-schema.json->accent->options
+msgid "Cobalt"
+msgstr ""
+
+#. settings-schema.json->accent->options
+msgid "Iris"
+msgstr ""
+
+#. settings-schema.json->accent->options
+msgid "Rose"
+msgstr ""
+
+#. settings-schema.json->tint->description
+msgid "Background tint, from the accent colour"
+msgstr ""
+
+#. settings-schema.json->tint->options
+#. settings-schema.json->live->options
+msgid "Off"
+msgstr ""
+
+#. settings-schema.json->tint->options
+msgid "Soft"
+msgstr ""
+
+#. settings-schema.json->tint->options
+msgid "Strong"
+msgstr ""
+
+#. settings-schema.json->icon-style->description
+msgid "Icons"
+msgstr ""
+
+#. settings-schema.json->icon-style->options
+msgid "Matching tiles"
+msgstr ""
+
+#. settings-schema.json->icon-style->options
+msgid "Desktop icons"
+msgstr ""
+
+#. settings-schema.json->corners->description
+msgid "Corners"
+msgstr ""
+
+#. settings-schema.json->corners->options
+msgid "Round"
+msgstr ""
+
+#. settings-schema.json->corners->options
+msgid "Square"
+msgstr ""
+
+#. settings-schema.json->animation->description
+msgid "Opening and closing"
+msgstr ""
+
+#. settings-schema.json->animation->options
+msgid "No animation"
+msgstr ""
+
+#. settings-schema.json->animation->options
+msgid "Fade"
+msgstr ""
+
+#. settings-schema.json->animation->options
+msgid "Slide"
+msgstr ""
+
+#. settings-schema.json->animation->options
+msgid "Zoom"
+msgstr ""
+
+#. settings-schema.json->live->description
+msgid "Live background"
+msgstr ""
+
+#. settings-schema.json->live->options
+msgid "Orbit"
+msgstr ""
+
+#. settings-schema.json->live->options
+msgid "Drift"
+msgstr ""
+
+#. settings-schema.json->live->options
+msgid "Glow"
+msgstr ""
+
+#. settings-schema.json->live->tooltip
+msgid "Moves only while the menu is open, and pauses while you type"
+msgstr ""
+
+#. settings-schema.json->h3->description
+msgid "Panel button"
+msgstr ""
+
+#. settings-schema.json->overlay-key->description
+msgid "Keyboard shortcut to open and close the menu"
+msgstr ""
+
+#. settings-schema.json->menu-icon->description
+msgid "Icon"
+msgstr ""
+
+#. settings-schema.json->menu-label->description
+msgid "Text"
+msgstr ""

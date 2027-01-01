@@ -1,8 +1,7 @@
 {
- "uuid": "arc-deck@ravimahdan",
- "name": "Arc Deck",
- "description": "A fast start menu that shows every app at once and lights up matches as you type",
- "icon": "applications-other",
- "version": "1.1",
- "max-instances": 1
+    "uuid": "arc-deck@ravimahdan",
+    "name": "Arc Deck",
+    "description": "A fast start menu that shows every app at once and lights up matches as you type",
+    "version": "1.1",
+    "max-instances": 1
 }

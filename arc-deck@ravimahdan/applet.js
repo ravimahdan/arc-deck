@@ -1,12 +1,15 @@
 // Arc Deck: a start menu that shows every app at once and lights up matches as you type.
 // It is built shortly after login and after changes, and then kept ready. All mouse handling goes through one
 // place (Deck._under), so an app tile is just a box, an icon and a label.
+const AccountsService = imports.gi.AccountsService;
 const Applet = imports.ui.applet;
+const AppletManager = imports.ui.appletManager;
 const AppFavorites = imports.ui.appFavorites;
 const Clutter = imports.gi.Clutter;
 const FileUtils = imports.misc.fileUtils;
 const Gdk = imports.gi.Gdk;
 const GdkPixbuf = imports.gi.GdkPixbuf;
+const Gettext = imports.gettext;
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
 const Gtk = imports.gi.Gtk;
@@ -14,7 +17,6 @@ const GnomeSession = imports.misc.gnomeSession;
 const Main = imports.ui.main;
 const Pango = imports.gi.Pango;
 const PopupMenu = imports.ui.popupMenu;
-const ScreenSaver = imports.misc.screenSaver;
 const Settings = imports.ui.settings;
 const SignalManager = imports.misc.signalManager;
 const St = imports.gi.St;
@@ -24,7 +26,14 @@ const CMenu = imports.gi.CMenu;
 
 const UUID = "arc-deck@ravimahdan";
 const appsys = Cinnamon.AppSystem.get_default();
-const HOME = GLib.get_home_dir();
+
+Gettext.bindtextdomain(UUID, GLib.get_home_dir() + '/.local/share/locale');
+// Texts that Cinnamon has too, such as "Log Out", use its translation until there is one here.
+function _(text) {
+    const own = Gettext.dgettext(UUID, text);
+    return own == text ? Gettext.gettext(text) : own;
+}
+function ngettext(one, many, n) { return Gettext.dngettext(UUID, one, many, n); }
 
 const THEMES = {
     dark: {on: '#eef4f8', dim: 33, solid: '#0d141b', seg: '#0f171f', card: '#18222c', raised: '#243240', hover: '#2c3c4b', ring: '#354757', line: '#46596a', mut: '#9cadbb', soft: '#b9c7d2', tx: '#d0dbe4', hi: '#e4ecf2', red: '#e8736c'},
@@ -312,7 +321,7 @@ class Deck {
     lost(app) {
         const info = app.app.get_app_info(), g = info && info.get_icon();
         if (!g) return false;
-        if (g instanceof Gio.FileIcon) return !g.get_file().query_exists(null);
+        if (g instanceof Gio.FileIcon) return this.a.missing(g.get_file().get_path());
         return !Gtk.IconTheme.get_default().lookup_by_gicon(g, 48, 0);
     }
     // Every app sits on the same tile. Its picture comes with the menu; an app without one gets its normal icon on the tile.
@@ -320,30 +329,17 @@ class Deck {
         size = Math.round(size);
         const own = n => !this.lost(app) && app.app.create_icon_texture(n) || new St.Icon({icon_name: 'application-x-executable', icon_size: n});
         if (this.a.iconStyle == 'desktop') return own(size);
-        const face = `${this.a.path}/icons/${this.lightIcons ? 'light' : 'dark'}/${app.id}`, tile = this.tile(size);
-        for (const f of [face + '.svg', face + '.png'])
-            if (GLib.file_test(f, GLib.FileTest.EXISTS)) return new St.Icon({gicon: new Gio.FileIcon({file: Gio.File.new_for_path(f)}), icon_size: size, style: tile});
-        const pad = Math.round(size * .17), i = own(size - 2 * pad);
+        const light = this.lightIcons, sq = this.a.corners == 'square', gap = Math.round(size / 16), n = size - 2 * gap;
+        const tile = `margin: ${gap}px; border: 1px solid ${fade(this.c.b, light ? .4 : .5)}; border-radius: ${Math.round(size * (sq ? .08 : .21))}px; background-gradient-direction: vertical; ` +
+            (light ? 'background-gradient-start: #fbfdfe; background-gradient-end: #dde6ec;' : 'background-gradient-start: #2a3b4d; background-gradient-end: #1b2634;');
+        const face = [app.id + '.svg', app.id + '.png'].find(f => this.a.faces.has(f));
+        if (face) {
+            const file = Gio.File.new_for_path(`${this.a.path}/icons/${light ? 'light' : 'dark'}/${face}`);
+            return new St.Icon({gicon: new Gio.FileIcon({file}), icon_size: n - 2, style: tile});
+        }
+        const pad = Math.round(n * .13), i = own(n - 2 * pad - 2);
         if (i instanceof St.Icon) i.style = `${tile} padding: ${pad}px;`;
         return i;
-    }
-    // One small drawing per size and accent, shared by all icons.
-    tile(size) {
-        const px = size * global.ui_scale, dir = GLib.get_user_cache_dir() + '/arc-deck', sq = this.a.corners == 'square';
-        const f = `${dir}/tile-${this.lightIcons ? 'light' : 'dark'}-${this.a.accent}-${sq ? 'square' : 'round'}-${px}.svg`;
-        const [top, low] = this.lightIcons ? ['#fbfdfe', '#dde6ec'] : ['#2a3b4d', '#1b2634'], flat = `background-color: ${low}; border-radius: ${Math.round(size * (sq ? .08 : .21))}px;`;
-        if (this.noCache) return flat;
-        if (!GLib.file_test(f, GLib.FileTest.EXISTS)) try {
-            const rx = sq ? 5 : 13.5, stop = (o, c, a) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`;
-            GLib.mkdir_with_parents(dir, 0o755);
-            GLib.file_set_contents(f, `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 64 64"><defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1">${stop(0, top, 1)}${stop(1, low, 1)}</linearGradient><linearGradient id="e" x1="0" y1="0" x2="0" y2="1">${stop(0, this.c.b, .8)}${stop(1, this.c.b, .25)}</linearGradient></defs><rect x="4" y="4" width="56" height="56" rx="${rx}" fill="url(#t)"/><rect x="4.5" y="4.5" width="55" height="55" rx="${rx - .5}" fill="none" stroke="url(#e)"/></svg>`);
-        } catch (e) {
-            // a full disk or a folder that can't be written must not keep the menu from opening
-            this.noCache = true;
-            global.logWarning('Arc Deck: ' + e.message);
-            return flat;
-        }
-        return `background-image: url("${f}"); background-size: ${size}px ${size}px;`;
     }
 
     // ---- the menu itself
@@ -357,7 +353,7 @@ class Deck {
             const g = 8 * ui, side = this.a.orientation, ph = this.a.panel ? this.a.panel.height : this.panelH * ui;
             y += side == St.Side.TOP ? ph + g : side == St.Side.BOTTOM ? m.height - ph - g - h : Math.round((m.height - h) / 2);
         }
-        this.root = new St.Widget({x, y, width: w, height: h, reactive: true, clip_to_allocation: true, accessible_name: 'Arc Deck menu',
+        this.root = new St.Widget({x, y, width: w, height: h, reactive: true, clip_to_allocation: true, accessible_name: _('Arc Deck menu'),
             style: this.full ? `background-color: ${c.solid}; color: ${c.tx}; ${this.T(1)}` : `background-color: ${c.menu}; border: 1px solid ${c.hover}; border-radius: ${this.F(R + 8)}; color: ${c.tx}; ${this.T(1)}`});
         this.a.shade.add_actor(this.root);
         this.live = null;
@@ -379,17 +375,14 @@ class Deck {
 
     // ---- the calm look: a small photo and name, and a plain list of pinned apps
     face(s) {
-        let pix = null;
-        for (const f of [HOME + '/.face', '/var/lib/AccountsService/icons/' + GLib.get_user_name()])
-            if (!pix && GLib.file_test(f, GLib.FileTest.EXISTS)) try {
-                const [kind, w, h] = GdkPixbuf.Pixbuf.get_file_info(f), k = s / Math.min(w, h);
-                if (!kind) throw new Error(f + ' is not a picture');
-                pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(f, Math.max(s, Math.round(w * k)), Math.max(s, Math.round(h * k)), false);
-            } catch (e) { global.logWarning('Arc Deck: ' + e.message); }
-        return pix && draw(s, s, cr => { cr.arc(s / 2, s / 2, s / 2, 0, 2 * Math.PI); cr.clip(); Gdk.cairo_set_source_pixbuf(cr, pix, (s - pix.get_width()) / 2, (s - pix.get_height()) / 2); cr.paint(); });
+        const all = this.a.photo;
+        if (!all) return null;
+        const k = s / Math.min(all.get_width(), all.get_height()), size = n => Math.max(s, Math.round(n * k));
+        const pix = all.scale_simple(size(all.get_width()), size(all.get_height()), GdkPixbuf.InterpType.BILINEAR);
+        return draw(s, s, cr => { cr.arc(s / 2, s / 2, s / 2, 0, 2 * Math.PI); cr.clip(); Gdk.cairo_set_source_pixbuf(cr, pix, (s - pix.get_width()) / 2, (s - pix.get_height()) / 2); cr.paint(); });
     }
     calmMe(p, w, h) {
-        const c = this.c, n = 40, b = this.hot(this.box(p, 0, 0, w, h, null, {accessible_name: 'Account details'}), () => this.a.run('cinnamon-settings user'));
+        const c = this.c, n = 40, b = this.hot(this.box(p, 0, 0, w, h, null, {accessible_name: _('Account details')}), () => this.a.run(['cinnamon-settings', 'user']));
         this.photo = this.face(this.P(n));
         if (this.photo) { this.photo.set_position(0, this.P((h - n) / 2)); b.add_actor(this.photo); } else this.photo = this.symbol(b, 'avatar-default', 28, n, h, c.mut);
         this.photo.set_pivot_point(.5, .5);
@@ -416,7 +409,7 @@ class Deck {
     }
     buildMe(p, w, h) {
         const c = this.c, u = 88, z = this.P(u), lw = 3.6 * this.Z * global.ui_scale;
-        const ph = this.hot(this.box(p, 16, (h - u) / 2, u, u, null, {accessible_name: 'Account details'}), () => this.a.run('cinnamon-settings user'));
+        const ph = this.hot(this.box(p, 16, (h - u) / 2, u, u, null, {accessible_name: _('Account details')}), () => this.a.run(['cinnamon-settings', 'user']));
         const ring = (col, from, to) => draw(z, z, cr => { cr.setSourceRGB(...rgb(col)); cr.setLineWidth(lw); cr.setLineCap(1); cr.arc(z / 2, z / 2, z / 2 - lw, from, to); cr.stroke(); });
         ph.add_actor(ring(c.ring, 0, 2 * Math.PI));
         this.arc = ring(c.b, -Math.PI * .5, Math.PI * 1.2);
@@ -644,10 +637,10 @@ class Deck {
         for (let j = tiles.length; j < slots.length; j++) slots[j].hide();
         card.show();
         if (this.rest) this.timers.rest = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, 25, () => {
-            if (this.rest && this.rest(12)) return true;
+            if (this.rest && this.rest(12)) return GLib.SOURCE_CONTINUE;
             delete this.timers.rest;
             this.look();
-            return false;
+            return GLib.SOURCE_REMOVE;
         });
     }
 
@@ -753,7 +746,7 @@ class Deck {
             if (t == Clutter.EventType.KEY_PRESS && e.get_key_symbol() == Clutter.KEY_Escape) this.dragEnd(false);
             else if (t == Clutter.EventType.BUTTON_RELEASE) { this.dragTo(at); this.dragEnd(true); }
             else if (t == Clutter.EventType.MOTION) { if (e.get_state() & Clutter.ModifierType.BUTTON1_MASK) this.dragTo(at); else this.dragEnd(true); }
-            return true;
+            return Clutter.EVENT_STOP;
         });
         this.dragTo([x, y]);
     }
@@ -838,10 +831,10 @@ class Deck {
         const dim = L.opacity = this.calm ? 100 : 255;
         const go = () => {
             const now = GLib.get_monotonic_time();
-            if (this.query) { if (!held) { held = now; L.opacity = dim * .35; } return true; }
+            if (this.query) { if (!held) { held = now; L.opacity = dim * .35; } return GLib.SOURCE_CONTINUE; }
             if (held) { lost += now - held; held = 0; L.opacity = dim; }
             step((now - born - lost) / 1e6 + 40);
-            return true;
+            return GLib.SOURCE_CONTINUE;
         };
         let rest = 0;
         this.pause = () => { rest = GLib.get_monotonic_time(); };
@@ -875,7 +868,7 @@ class Deck {
         this._at = global.get_pointer().slice(0, 2).join();
         this.quiet = false;
         this.tick();
-        if (!this.calm) this.timers.clock = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 5, () => { this.tick(); return true; });
+        if (!this.calm) this.timers.clock = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 5, () => { this.tick(); return GLib.SOURCE_CONTINUE; });
         this.entry.clutter_text.grab_key_focus();
         this.search();
         this.startLive();
@@ -942,7 +935,7 @@ class Deck {
         // Whatever is dropped then is done again by the next letter.
         const began = GLib.get_monotonic_time(), slow = this.inSteps = this.a.isOpen && (!!s || !this.calm) && (this.a.slow || this.heavy), todo = this.todo = [], soon = f => { if (slow) todo.push(f); else f(); };
         this.stop('todo');
-        if (slow) this.timers.todo = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, 25, () => { delete this.timers.todo; this.finish(); return false; });
+        if (slow) this.timers.todo = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, 25, () => { delete this.timers.todo; this.finish(); return GLib.SOURCE_REMOVE; });
         const find = f => this.apps.map(a => [f(a), a]).filter(x => x[0] > 0).sort((x, y) => y[0] - x[0]).map(x => x[1]);
         let hits = s ? find(a => score(a, s, fav.isFavorite(a.id))) : [];
         this.guess = !!s && !hits.length && !this.places.some(b => b._n.includes(s));
@@ -963,7 +956,9 @@ class Deck {
         const sys = s ? hits.filter(a => a.wall._page == 1).length : 0, n = s ? hits.length : 0;
         this.tabs.forEach((b, i) => { const k = i ? sys : n - sys; if (b._n !== k) b._label.clutter_text.set_markup(GLib.markup_escape_text(b._name, -1) + (k ? `  <span foreground="${c.b}">${k}</span>` : '')); b._n = k; });
         const ph = this.placeHits.length;
-        this.count.text = s ? `${n} ${n == 1 ? _('app') : _('apps')}${ph ? `, ${ph} ${ph == 1 ? _('place') : _('places')}` : ''}` : '';
+        const apps = ngettext('%d app', '%d apps', n).format(n), places = ngettext('%d place', '%d places', ph).format(ph);
+        // Translators: how many apps and how many places were found, for example "3 apps, 1 place"
+        this.count.text = !s ? '' : ph ? _('%s, %s').format(apps, places) : apps;
         soon(() => { this.topBox.style = s && !this.calm ? this.topStyle.replace(`solid ${c.hover}`, `solid ${c.b}`) : this.topStyle; });
         this.hits = s ? hits : [];
         if (this.none) { this.none.destroy(); this.none = null; }
@@ -1114,29 +1109,29 @@ class Deck {
         if (this._hot) this.hover(null); else if (this.lit !== this.sel) this.light(this.sel);
         if (ctrl) {
             const d = [K.KEY_plus, K.KEY_equal, K.KEY_KP_Add].includes(k) ? 1 : [K.KEY_minus, K.KEY_KP_Subtract].includes(k) ? -1 : 0;
-            if (d) { this.a.size(d); return true; }
-            if (k == K.KEY_0 || k == K.KEY_KP_0) { this.a.change('textSize', 100); return true; }
+            if (d) { this.a.size(d); return Clutter.EVENT_STOP; }
+            if (k == K.KEY_0 || k == K.KEY_KP_0) { this.a.change('textSize', 100); return Clutter.EVENT_STOP; }
         }
         if (alt) this.finish();
-        if (alt && k >= K.KEY_1 && k <= K.KEY_9) { const a = this.list[k - K.KEY_1]; if (a) this.launch(a); return true; }
+        if (alt && k >= K.KEY_1 && k <= K.KEY_9) { const a = this.list[k - K.KEY_1]; if (a) this.launch(a); return Clutter.EVENT_STOP; }
         if (k == K.KEY_Escape) {
             if (this.menu) this.closeMenu(); else if (this.panel) this.closePanel(); else if (this.query) this.entry.set_text(''); else this.a.close();
-            return true;
+            return Clutter.EVENT_STOP;
         }
         if (k == K.KEY_Return || k == K.KEY_KP_Enter) {
             if (!s || this.list.length) { if (this.sel) this.launch(this.sel); } else if (this.placeHits.length) this.placeHits[0]._run();
-            return true;
+            return Clutter.EVENT_STOP;
         }
-        if (k == K.KEY_Tab || k == K.KEY_ISO_Left_Tab) { this.go(this.shown ? 0 : 1); return true; }
+        if (k == K.KEY_Tab || k == K.KEY_ISO_Left_Tab) { this.go(this.shown ? 0 : 1); return Clutter.EVENT_STOP; }
         const up = k == K.KEY_Up, down = k == K.KEY_Down;
         if (up || down) { this.finish(); if (this.rest) this.rest(1e4); }      // the arrows need all the results
         if (s && (up || down)) {
             this.spot = 'both';
             if (this.list.length) this.pick(this.list[(this.list.indexOf(this.sel) + (down ? 1 : -1) + this.list.length) % this.list.length]);
-            return true;
+            return Clutter.EVENT_STOP;
         }
-        if (!s && (up || down || k == K.KEY_Left || k == K.KEY_Right)) { this.near(k); return true; }
-        return false;
+        if (!s && (up || down || k == K.KEY_Left || k == K.KEY_Right)) { this.near(k); return Clutter.EVENT_STOP; }
+        return Clutter.EVENT_PROPAGATE;
     }
     launch(a) { this.a.close(); a.app.open_new_window(-1); }
 
@@ -1182,13 +1177,13 @@ class Deck {
         this.timers.look = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 30, () => {
             const [x, y] = global.get_pointer(), r = this.root, src = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y);
             // just redrawn and not on the screen yet: look again in a moment
-            if (x >= r.x && y >= r.y && x < r.x + r.width && y < r.y + r.height && !(src && r.contains(src)) && tries++ < 20) return true;
+            if (x >= r.x && y >= r.y && x < r.x + r.width && y < r.y + r.height && !(src && r.contains(src)) && tries++ < 20) return GLib.SOURCE_CONTINUE;
             delete this.timers.look;
-            if (this.drag) return false;
+            if (this.drag) return GLib.SOURCE_REMOVE;
             const a = this._under(src);
             if (this.byMouse === false || a && a._app && !this.byMouse) { if (this._hot && !this._hot.mapped) this.hover(null); }
             else if (a !== this._hot) this.hover(a);
-            return false;
+            return GLib.SOURCE_REMOVE;
         });
     }
     stop(name) { if (this.timers[name]) { GLib.source_remove(this.timers[name]); delete this.timers[name]; } }
@@ -1203,7 +1198,7 @@ class Deck {
         this.timers.aim = GLib.timeout_add(GLib.PRIORITY_DEFAULT, this._aim ? 140 : 30, () => {
             delete this.timers.aim;
             if (this._hot === a && a._app) this.pick(a._app, 'mouse');
-            return false;
+            return GLib.SOURCE_REMOVE;
         });
     }
     // Is the mouse on its way to the buttons in the left pane?
@@ -1225,17 +1220,17 @@ class Deck {
         if (type == Clutter.EventType.SCROLL) { this.byMouse = true; this.wheel = GLib.get_monotonic_time(); }
         if (type == Clutter.EventType.MOTION || type == Clutter.EventType.ENTER) {
             const at = e.get_coords().join();
-            if (at == this._at) return false;       // the menu moved, not the mouse
+            if (at == this._at) return Clutter.EVENT_PROPAGATE;       // the menu moved, not the mouse
             this._at = at;
             this.byMouse = true;
             if (!this.calm) this.track(...e.get_coords());
             const now = this._under(src);
             if (now === this._hot) { if (this.timers.aim && (this._aim || this._waits)) this.settle(); } else this.hover(now);
-            return false;
+            return Clutter.EVENT_PROPAGATE;
         }
         if (type == Clutter.EventType.BUTTON_PRESS) {
-            if (!this.root.contains(src)) { this.a.close(); return true; }
-            if (this.pages.some(p => p.get_vscroll_bar().contains(src))) return false;
+            if (!this.root.contains(src)) { this.a.close(); return Clutter.EVENT_STOP; }
+            if (this.pages.some(p => p.get_vscroll_bar().contains(src))) return Clutter.EVENT_PROPAGATE;
             this._pressed = this._under(src);
             if (this.menu && !this.menu.contains(src)) { this.closeMenu(); this._pressed = null; }
             if (this.panel && !this.panel.contains(src) && this._pressed !== this.gear) { this.closePanel(); this._pressed = null; }
@@ -1243,24 +1238,24 @@ class Deck {
                 const g = this._pressed._grip;
                 this._pressed = null;
                 if (e.get_click_count() == 2) this.a.resize(0, 0); else this.dragStart(g, e.get_coords());
-                return true;
+                return Clutter.EVENT_STOP;
             }
             return !this.entry.contains(src);
         }
         if (type == Clutter.EventType.BUTTON_RELEASE) {
             const a = this._under(src), was = this._pressed;
             this._pressed = null;
-            if (!a || a !== was) return false;
+            if (!a || a !== was) return Clutter.EVENT_PROPAGATE;
             if (e.get_button() == 3 && a._app) this.openMenu(a._app, e.get_coords());
             else if (e.get_button() == 1 && a._run) a._run();
-            return true;
+            return Clutter.EVENT_STOP;
         }
         if (type == Clutter.EventType.SCROLL && e.get_state() & Clutter.ModifierType.CONTROL_MASK) {
             const d = e.get_scroll_direction();
             if (d == Clutter.ScrollDirection.UP) this.a.size(1); else if (d == Clutter.ScrollDirection.DOWN) this.a.size(-1);
-            return true;
+            return Clutter.EVENT_STOP;
         }
-        return false;
+        return Clutter.EVENT_PROPAGATE;
     }
 
     // ---- right-click menu for one app
@@ -1278,7 +1273,7 @@ class Deck {
         if (file) {
             items.push([_('Add to desktop'), 'xsi-computer', go(() => this.a.toDesktop(file))]);
             items.push([_('Properties'), 'xsi-document-properties', go(() => Util.spawn(['cinnamon-desktop-editor', '-mlauncher', '-o' + file]))]);
-            if (GLib.file_test('/usr/bin/cinnamon-remove-application', GLib.FileTest.EXISTS)) items.push([_('Uninstall'), 'xsi-edit-delete', go(() => Util.spawn(['/usr/bin/cinnamon-remove-application', file]))]);
+            if (GLib.find_program_in_path('cinnamon-remove-application')) items.push([_('Uninstall'), 'xsi-edit-delete', go(() => Util.spawn(['cinnamon-remove-application', file]))]);
         }
         const w = 250 * fs, rh = 34 * fs, h = items.length * rh + 12, st = `border-radius: ${this.F(this.q)};`;
         const [rx, ry] = this.root.get_transformed_position(), k = this.Z * global.ui_scale;
@@ -1370,9 +1365,12 @@ class ArcDeckApplet extends Applet.TextIconApplet {
         this.deck = null;
         this.groups = null;
         this.shade = null;
-        this.redo = this.soon = 0;
+        this.redo = this.soon = this.claim = 0;
+        this.files = new Map();         // path: is it missing?
+        this.faces = new Set();         // the pictures that come with the menu
+        this.user = AccountsService.UserManager.get_default().get_user(GLib.get_user_name());
 
-        const s = this.settings = new Settings.AppletSettings(this, UUID, instanceId), look = () => this.refresh();
+        const s = this.settings = new Settings.AppletSettings(this, metadata.uuid, instanceId), look = () => this.refresh();
         for (const [k, p] of [['look', 'look'], ['view', 'view'], ['full-panel', 'bar'], ['apps-as', 'shape'], ['names-window', 'namesWindow'], ['names-full', 'namesFull'], ['text-size', 'textSize'], ['theme', 'theme'], ['accent', 'accent'], ['corners', 'corners'], ['live', 'live'], ['all-folders', 'allFolders'], ['icon-size', 'iconSize'], ['spacing', 'spacing'], ['category-names', 'heads'], ['window-width', 'winW'], ['window-height', 'winH'], ['tint', 'tint'], ['icon-style', 'iconStyle']]) s.bind(k, p, look);
         s.bind('animation', 'animation');
         s.bind('menu-icon', 'menuIcon', () => this.button());
@@ -1383,10 +1381,10 @@ class ArcDeckApplet extends Applet.TextIconApplet {
         this.hotkey();
 
         const edit = new PopupMenu.PopupIconMenuItem(_("Edit menu"), sym("xsi-document-edit"), St.IconType.SYMBOLIC);
-        edit.connect('activate', () => Util.spawnCommandLine('cinnamon-menu-editor'));
+        edit.connect('activate', () => Util.spawn(['cinnamon-menu-editor']));
         this._applet_context_menu.addMenuItem(edit);
 
-        const stale = () => { this.groups = null; this.drop(); };
+        const stale = () => { this.groups = null; this.files.clear(); this.drop(); };
         this.ifc = new Gio.Settings({schema_id: 'org.cinnamon.desktop.interface'});
         this.sig = new SignalManager.SignalManager(null);
         this.sig.connect(appsys, 'installed-changed', stale);
@@ -1395,7 +1393,63 @@ class ArcDeckApplet extends Applet.TextIconApplet {
         this.sig.connect(Main.layoutManager, 'monitors-changed', () => { this.close(); this.drop(); });
         this.sig.connect(global, 'scale-changed', () => { this.close(); this.drop(); });
         this.sig.connect(this.ifc, 'changed::icon-theme', () => this.drop());
+        this.sig.connect(global.settings, 'changed::enabled-applets', () => this.hotkey());
+        this.sig.connect(this.user, 'notify::is-loaded', () => this.loadPhoto());
+        this.sig.connect(this.user, 'changed', () => this.loadPhoto());
+        this.loadPhoto();
+        FileUtils.listDirAsync(Gio.File.new_for_path(this.path + '/icons/dark'), all => {
+            this.faces = new Set(all.map(f => f.get_name()));
+            if (this.deck) this.drop();
+        });
         this.prepare(2500);
+    }
+
+    // Is this file gone? It is looked up in the background; until the answer is there it counts as present.
+    missing(path) {
+        if (!this.files.has(path)) {
+            this.files.set(path, false);
+            Gio.File.new_for_path(path).query_info_async('standard::type', Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_LOW, null, (file, res) => {
+                try { file.query_info_finish(res); } catch (e) {
+                    if (this.gone) return;
+                    this.files.set(path, true);
+                    this.drop();
+                }
+            });
+        }
+        return this.files.get(path);
+    }
+
+    // The account photo, read in the background whenever it changes. Without one the menu shows a symbol.
+    loadPhoto() {
+        const path = this.user.get_icon_file(), turn = this.photoTurn = (this.photoTurn || 0) + 1;
+        if (path !== this.photoPath) {
+            this.photoPath = path;
+            this.unwatchPhoto();
+            // the system only allows so many watched files; without this one the photo is still shown
+            if (path) try {
+                this.photoWatch = Gio.File.new_for_path(path).monitor_file(Gio.FileMonitorFlags.NONE, null);
+                this.sig.connect(this.photoWatch, 'changed', () => this.loadPhoto());
+            } catch (e) { global.logWarning('Arc Deck: ' + e.message); }
+        }
+        const show = pix => {
+            if (this.gone || turn != this.photoTurn || !pix && !this.photo) return;
+            this.photo = pix;
+            if (this.deck) this.drop();
+        };
+        if (!path) { show(null); return; }
+        Gio.File.new_for_path(path).read_async(GLib.PRIORITY_LOW, null, (file, res) => {
+            try {
+                GdkPixbuf.Pixbuf.new_from_stream_at_scale_async(file.read_finish(res), -1, 320 * global.ui_scale, true, null, (o, done) => {
+                    try { show(GdkPixbuf.Pixbuf.new_from_stream_finish(done)); } catch (e) { show(null); }
+                });
+            } catch (e) { show(null); }
+        });
+    }
+    unwatchPhoto() {
+        if (!this.photoWatch) return;
+        this.sig.disconnect('changed', this.photoWatch);
+        this.photoWatch.cancel();
+        this.photoWatch = null;
     }
 
     get clock24() { return this.ifc.get_boolean('clock-use-24h'); }
@@ -1409,8 +1463,32 @@ class ArcDeckApplet extends Applet.TextIconApplet {
         } catch (e) { global.logWarning('Arc Deck: ' + e.message); }
         this.set_applet_label(this.menuLabel || '');
     }
+    // While Mint's own menu is in a panel it keeps its keys. This menu waits until that one has started, to see which they are,
+    // and when it is removed, until it has let go of them.
     hotkey() {
-        Main.keybindingManager.addXletHotKey(this, 'overlay-key', this.overlayKey, () => { if (!Main.overview.visible && !Main.expo.visible) this.toggle(); });
+        if (this.claim) GLib.source_remove(this.claim);
+        this.claim = 0;
+        const mint = 'menu@cinnamon.org';
+        const both = global.settings.get_strv('enabled-applets').some(a => a.includes(`:${mint}:`)), wait = both || this.shared;
+        this.shared = both;
+        if (!wait) { this.claimKeys([]); return; }
+        this.claim = GLib.timeout_add(GLib.PRIORITY_LOW, 1500, () => {
+            this.claim = 0;
+            this.claimKeys(AppletManager.getRunningInstancesForUuid(mint).flatMap(m => (m.overlayKey || '').split('::')));
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+    claimKeys(taken) {
+        const keys = (this.overlayKey || '').split('::').filter(k => k && !taken.includes(k)).join('::');
+        const press = () => { if (!Main.overview.visible && !Main.expo.visible) this.toggle(); };
+        this.releaseKeys();
+        if (!keys) return;
+        if (Main.keybindingManager.addXletHotKey) Main.keybindingManager.addXletHotKey(this, 'overlay-key', keys, press);
+        else Main.keybindingManager.addHotKey('overlay-key-' + this.instance_id, keys, press);         // before Cinnamon 6.6
+    }
+    releaseKeys() {
+        if (Main.keybindingManager.removeXletHotKey) Main.keybindingManager.removeXletHotKey(this, 'overlay-key');
+        else Main.keybindingManager.removeHotKey('overlay-key-' + this.instance_id);
     }
 
     // ---- opening and closing
@@ -1453,7 +1531,7 @@ class ArcDeckApplet extends Applet.TextIconApplet {
     make(mon, keep) {
         if (!this.shade) {
             this.shade = new St.Widget({reactive: true, visible: false, x: 0, y: 0});
-            this.shade.connect('captured-event', (a, e) => this.deck && this.active ? this.deck.event(a, e) : false);
+            this.shade.connect('captured-event', (a, e) => this.deck && this.active ? this.deck.event(a, e) : Clutter.EVENT_PROPAGATE);
             Main.uiGroup.add_actor(this.shade);
         }
         this.deck = new Deck(this, mon, keep);
@@ -1463,15 +1541,15 @@ class ArcDeckApplet extends Applet.TextIconApplet {
         this.stopPreparing();
         this.soon = GLib.timeout_add(GLib.PRIORITY_LOW, wait, () => {
             this.soon = 0;
-            if (this.deck || !this.actor.get_stage()) return false;
+            if (this.deck || !this.actor.get_stage()) return GLib.SOURCE_REMOVE;
             this.make(this.monitor);
             this.deck.search();
             this.deck.warm();
             // icons load when first shown, so show it for a moment beyond the edge of the screen
             this.shade.x = -3 * global.stage.width;
             this.shade.show();
-            this.soon = GLib.timeout_add(GLib.PRIORITY_LOW, 700, () => { this.soon = 0; this.shade.hide(); this.shade.x = 0; return false; });
-            return false;
+            this.soon = GLib.timeout_add(GLib.PRIORITY_LOW, 700, () => { this.soon = 0; this.shade.hide(); this.shade.x = 0; return GLib.SOURCE_REMOVE; });
+            return GLib.SOURCE_REMOVE;
         });
     }
     // Three openings in a row with hardly any pictures in between: this computer can't show the movement, so it only costs
@@ -1515,13 +1593,13 @@ class ArcDeckApplet extends Applet.TextIconApplet {
         if (this.redo) return;
         this.redo = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
             this.redo = 0;
-            if (!this.isOpen) { this.drop(); return false; }
+            if (!this.isOpen) { this.drop(); return GLib.SOURCE_REMOVE; }
             const d = this.deck, keep = {query: d.query, page: d.page, byMouse: d.byMouse, panel: d.panel ? d.ptab + 1 : 0}, mon = d.mon;
             global.stage.set_key_focus(this.shade);
             d.destroy();
             this.make(mon, keep);
             this.deck.opened(false);
-            return false;
+            return GLib.SOURCE_REMOVE;
         });
     }
     change(prop, value) { if (this[prop] === value) return; this[prop] = value; this.refresh(); }
@@ -1532,16 +1610,35 @@ class ArcDeckApplet extends Applet.TextIconApplet {
     }
 
     // ---- actions
-    run(cmd) { this.close(); Util.spawnCommandLine(cmd); }
+    run(argv) { this.close(); Util.spawn(argv); }
     toDesktop(path) {
-        const src = Gio.file_new_for_path(path), dst = Gio.file_new_for_path(FileUtils.getUserDesktopDir() + '/' + src.get_basename());
-        try { src.copy(dst, Gio.FileCopyFlags.NONE, null, null); FileUtils.changeModeGFile(dst, 755); } catch (e) { global.logWarning('Arc Deck: ' + e.message); }
+        const src = Gio.File.new_for_path(path), dst = Gio.File.new_for_path(FileUtils.getUserDesktopDir() + '/' + src.get_basename());
+        const fail = e => global.logWarning('Arc Deck: ' + e.message);
+        src.read_async(GLib.PRIORITY_DEFAULT, null, (f, res) => {
+            try {
+                const from = f.read_finish(res);
+                // fails if there is one already, so nothing on the desktop is overwritten
+                dst.create_async(Gio.FileCreateFlags.NONE, GLib.PRIORITY_DEFAULT, null, (d, made) => {
+                    try {
+                        d.create_finish(made).splice_async(from, Gio.OutputStreamSpliceFlags.CLOSE_SOURCE | Gio.OutputStreamSpliceFlags.CLOSE_TARGET, GLib.PRIORITY_DEFAULT, null, (o, done) => {
+                            try { o.splice_finish(done); this.runnable(dst, fail); } catch (e) { fail(e); }
+                        });
+                    } catch (e) { fail(e); }
+                });
+            } catch (e) { fail(e); }
+        });
+    }
+    runnable(file, fail) {
+        const info = new Gio.FileInfo();
+        info.set_attribute_uint32('unix::mode', 0o755);
+        file.set_attributes_async(info, Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, null, (f, res) => { try { f.set_attributes_finish(res); } catch (e) { fail(e); } });
     }
     lock() {
         this.close();
-        const ask = new Gio.Settings({schema_id: 'org.cinnamon.desktop.screensaver'}).get_boolean('ask-for-away-message');
-        if (GLib.find_program_in_path('cinnamon-screensaver-command')) Util.spawnCommandLine(ask ? 'cinnamon-screensaver-lock-dialog' : 'cinnamon-screensaver-command --lock');
-        else new ScreenSaver.ScreenSaverProxy().LockRemote('');
+        if (Main.screensaverController) { Main.screensaverController.lockScreen(true); return; }
+        // before Cinnamon 6.8
+        if (new Gio.Settings({schema_id: 'org.cinnamon.desktop.screensaver'}).get_boolean('ask-for-away-message')) Util.spawn(['cinnamon-screensaver-lock-dialog']);
+        else new imports.misc.screenSaver.ScreenSaverProxy().LockRemote('');
     }
     get session() { return this._sm || (this._sm = new GnomeSession.SessionManager()); }
     logout() { this.close(); this.session.LogoutRemote(0); }
@@ -1553,8 +1650,10 @@ class ArcDeckApplet extends Applet.TextIconApplet {
         this.gone = true;
         this.stopPreparing();
         this.close();
-        Main.keybindingManager.removeXletHotKey(this, 'overlay-key');
+        this.unwatchPhoto();
         this.sig.disconnectAllSignals();
+        if (this.claim) { GLib.source_remove(this.claim); this.claim = 0; }
+        this.releaseKeys();
         if (this.redo) { GLib.source_remove(this.redo); this.redo = 0; }
         this.drop();
         if (this.shade) this.shade.destroy();
