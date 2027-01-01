@@ -9,10 +9,11 @@ app 6 "$(printf 'Averyveryverylongname%.0s' 1 2 3 4 5 6 7 8 9 10)" '' gimp; app 
 sleep 1; show
 ok "all ten odd apps are there" "$(v "$D.apps.filter(a=>/^zz[0-9]+.desktop/.test(a.id)).length")" 10
 find_() { q "$D.entry.set_text('')"; q "$D.entry.set_text($1)"; sleep .25; v "$D.sel?$D.sel.id:'none'"; }
-bold() { v "(r=>{const m=r._parts;return m?m[1].replace(/&[a-z0-9#]+;/g,'?'):'-'})($D.rows[0])"; }
-ok "name with markup" "$(find_ "'<b>bold'")" zz1.desktop; ok "its text is shown as written" "$(v "$D.rows[0]._t.clutter_text.text.startsWith('<b>Bold</b> &')")" true; shot markup
+# the matching letters of the first result, as it looks when it isn't the chosen one
+bold() { v "(d=>{const t=d.resTiles[0],n=t._state;t._state=1;d.letters(t);const m=/<span[^>]*>(.*)<.span>/.exec(t._mk);t._state=n;d.letters(t);return m?m[1]:'-'})($D)"; }
+ok "name with markup" "$(find_ "'<b>bold'")" zz1.desktop; ok "its text is shown as written" "$(v "$D.resTiles[0]._l.clutter_text.text.replace('\u200b','').startsWith('<b>Bold</b> &')")" true; shot markup
 ok "after a trademark sign" "$(find_ "'marker zed'")" zz2.desktop; ok "the right letters are bold" "$(bold)" "Marker Zed"
-ok "Japanese" "$(find_ "'エディタ'")" zz3.desktop; ok "without accents" "$(find_ "'editeur uni'")" zz4.desktop; ok "accents: right letters bold" "$(v "$D.rows[0]._parts[1]")" "Éditeur Ünï"
+ok "Japanese" "$(find_ "'エディタ'")" zz3.desktop; ok "without accents" "$(find_ "'editeur uni'")" zz4.desktop; ok "accents: right letters bold" "$(bold)" "Éditeur Ünï"
 ok "after a picture sign" "$(find_ "'palette'")" zz5.desktop; ok "right letters bold there" "$(bold)" Palette; ok "very long name" "$(find_ "'averyvery'")" zz6.desktop; shot long; ok "Arabic" "$(find_ "'مرحبا'")" zz7.desktop
 ok "two apps with one name both listed" "$(find_ "'same name'" >/dev/null; v "$D.list.filter(a=>a.name.startsWith('Same Name')).length")" 2; find_ "'\$(touch'" >/dev/null; ok "a name is never run as a command" "$(ls /tmp/arc-deck-injected 2>/dev/null)" ""
 for s in "'   '" "'*'" "'[(\\\\\\\\'" "'%s&lt;'" "'\\\\n'"; do find_ "$s" >/dev/null; done; ok "special characters don't break it" "$(v "$A.isOpen")" true

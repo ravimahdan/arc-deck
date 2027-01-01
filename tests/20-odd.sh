@@ -11,7 +11,7 @@ set_ "$S0;$A.textSize=145;$A.winW=880;$A.winH=560"; healthy "largest text in the
 ok "largest text: every pinned row is whole" "$(v "$D.rows.filter(r=>r.visible).every(r=>r.y+r.height<=r.get_parent().height+1)")" true
 near() { v "(d=>{const x=a=>a.get_transformed_position()[0],h=d.entry.get_hint_actor(),e=x(h)+h.get_preferred_width(-1)[1];return d.entry.width>=d.P(110*d.fs)&&[d.count,d.clock,d.tabs[0]].filter(a=>a&&a.visible).every(a=>x(a)>=Math.max(e,x(d.entry)+d.entry.width)-1)})($D)"; }
 ok "largest text: the hint and what is typed touch nothing" "$(near)" true
-xdotool type libre; sleep .4; shot largest-search; q "$D.openPanel(0)"; sleep .3; shot largest-panel; ok "settings fit in the window" "$(v "(p=>p.x>=0&&p.y+p.height<=$D.root.height)($D.panel)")" true; xdotool key Escape Escape Escape; sleep .4; ok "Esc closes step by step" "$(v "[$A.isOpen,Main.modalCount]")" "false,0"
+xdotool type libre; sleep .4; shot largest-search; q "$D.openPanel(0)"; sleep .3; shot largest-panel; ok "settings fit in the window" "$(v "(p=>p.x>=0&&p.x+p.width<=$D.root.width&&p.y+p.height<=$D.root.height)($D.panel)")" true; xdotool key Escape Escape Escape; sleep .4; ok "Esc closes step by step" "$(v "[$A.isOpen,Main.modalCount]")" "false,0"
 # no pinned apps
 set_ "$S0"; q "global.favs=$F.getFavorites().map(a=>a.get_id());global.favs.forEach(i=>$F.removeFavorite(i))"; sleep 1.5; show; shot nopins
 ok "no pins: Enter's app can be seen" "$(v "(d=>!d.sel||d.tiles.some(t=>t._state==2&&t._app===d.sel))($D)")" true; hide

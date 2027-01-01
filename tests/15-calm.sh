@@ -9,7 +9,7 @@ xdotool mousemove $(at "$D.tiles[12]"); sleep .15; ok "mouse lights its app at o
 xdotool mousemove $(at "$D.rows[2]"); sleep .15; ok "pinned list lights too" "$(v "$D.sel===$D.rows[2]._app")" true
 xdotool click 3; sleep .3; ok "right-click has the app's options" "$(v "$D.menu.get_n_children()>3")" true; shot menu; xdotool key Escape; sleep .2
 xdotool mousemove 5 5; xdotool type libre; sleep .5; ok "search shows only matches" "$(v "$D.tiles.filter(t=>t.mapped).length+' '+($D.resTiles.length==$D.hits.length&&$D.resTiles.every(t=>t.mapped))")" "0 true"; ok "best match lit" "$(v "$lit")" LibreOffice; shot search
-xdotool key Down Down; sleep .3; ok "down goes through matches" "$(v "$lit===$D.list[2].name")" true
+xdotool key Right Right; sleep .3; ok "arrow goes through matches" "$(v "$lit===$D.list[2].name")" true
 js "$D.launch=a=>{global.ran=a.name}">/dev/null; xdotool mousemove $(at "$D.resTiles[1]") sleep .05 click 1; sleep .3; ok "click starts a match" "$(v "global.ran===$D.resTiles[1]._app.name")" true
 js "$D.entry.set_text('')">/dev/null; xdotool type zzqqx; sleep .4; ok "nothing found is said" "$(v "$D.none.get_children()[0].text")" "Nothing found"; shot none
 js "$D.entry.set_text('')">/dev/null; xdotool type garden; sleep .4; ok "folder by Enter" "$(v "$D.none.get_children()[0].text")" Garden_plans

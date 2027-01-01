@@ -21,5 +21,5 @@ w, h, gap = 274, 350, 12
 for theme in ('dark', 'light'):
     o = Image.new('RGBA', (6 * w + 5 * gap, h))
     for i, a in enumerate(('arc', 'ember', 'fern', 'cobalt', 'iris', 'rose')):
-        o.paste(rounded(Image.open(src / f'accent-{theme}-{a}.png').convert('RGB').crop((727, 638, 727 + w, 638 + h)), 18), (i * (w + gap), 0))
+        o.paste(rounded(Image.open(src / f'accent-{theme}-{a}.png').convert('RGB').crop((727, 624, 727 + w, 624 + h)), 18), (i * (w + gap), 0))
     o.save(out / f'accents-{theme}.png', optimize=True)

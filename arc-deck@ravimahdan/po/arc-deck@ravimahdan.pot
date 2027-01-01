@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: arc-deck@ravimahdan 1.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 06:20+0530\n"
+"POT-Creation-Date: 2027-01-01 07:45+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,166 +16,139 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: applet.js:357
+#: applet.js:359
 msgid "Arc Deck menu"
 msgstr ""
 
-#: applet.js:386 applet.js:413
+#: applet.js:388 applet.js:415
 msgid "Account details"
 msgstr ""
 
-#: applet.js:448
+#: applet.js:402 applet.js:522
+msgid "Pinned"
+msgstr ""
+
+#: applet.js:450
 msgid "Back to window"
 msgstr ""
 
 #. settings-schema.json->view->options
-#: applet.js:448 applet.js:1303
+#: applet.js:450
 msgid "Full screen"
 msgstr ""
 
-#: applet.js:449
+#: applet.js:451
 msgid "Menu settings"
 msgstr ""
 
-#: applet.js:460
+#: applet.js:462
 msgid "Apps"
 msgstr ""
 
-#: applet.js:460
+#: applet.js:462
 msgid "System"
 msgstr ""
 
-#: applet.js:478
+#: applet.js:481
 msgid "Search apps and places"
 msgstr ""
 
-#: applet.js:481
+#: applet.js:484
 msgid "Just start typing"
 msgstr ""
 
-#: applet.js:520
+#: applet.js:523
 msgid "Alt + number"
 msgstr ""
 
-#: applet.js:615 applet.js:958
+#: applet.js:619
 msgid "Did you mean"
 msgstr ""
 
-#: applet.js:615
+#: applet.js:619
 msgid "Results"
 msgstr ""
 
-#: applet.js:686
+#: applet.js:691
 msgid "Shut Down"
 msgstr ""
 
-#: applet.js:686
+#: applet.js:691
 msgid "Log Out"
 msgstr ""
 
-#: applet.js:686
+#: applet.js:691
 msgid "Lock Screen"
 msgstr ""
 
-#: applet.js:958
-msgid "Best matches"
-msgstr ""
+#: applet.js:732
+#, javascript-format
+msgid "%d more"
+msgid_plural "%d more"
+msgstr[0] ""
+msgstr[1] ""
 
-#: applet.js:958
-msgid "No app matches"
-msgstr ""
-
-#: applet.js:958
-msgid "Pinned"
-msgstr ""
-
-#: applet.js:962
+#: applet.js:981
 #, javascript-format
 msgid "%d app"
 msgid_plural "%d apps"
 msgstr[0] ""
 msgstr[1] ""
 
-#: applet.js:962
+#: applet.js:981
 #, javascript-format
 msgid "%d place"
 msgid_plural "%d places"
 msgstr[0] ""
 msgstr[1] ""
 
-#: applet.js:964
+#: applet.js:983
 #, javascript-format
 msgid "%s, %s"
 msgstr ""
 
-#: applet.js:998 applet.js:1005
+#: applet.js:1016
 msgid "Nothing found"
 msgstr ""
 
-#: applet.js:999 applet.js:1006
+#: applet.js:1017
 msgid "Press Enter to open this folder"
 msgstr ""
 
-#: applet.js:999 applet.js:1006
+#: applet.js:1017
 msgid "Try another word"
 msgstr ""
 
-#: applet.js:1065
+#: applet.js:1078
 msgid "Open"
 msgstr ""
 
-#: applet.js:1271
+#: applet.js:1301
 msgid "Unpin"
 msgstr ""
 
-#: applet.js:1271
+#: applet.js:1301
 msgid "Pin"
 msgstr ""
 
-#: applet.js:1273
+#: applet.js:1303
 msgid "Run with dedicated GPU"
 msgstr ""
 
-#: applet.js:1275
+#: applet.js:1305
 msgid "Add to panel"
 msgstr ""
 
-#: applet.js:1277
+#: applet.js:1307
 msgid "Add to desktop"
 msgstr ""
 
-#: applet.js:1278
+#: applet.js:1308
 msgid "Properties"
 msgstr ""
 
-#: applet.js:1279
+#: applet.js:1309
 msgid "Uninstall"
-msgstr ""
-
-#. settings-schema.json->h1->description
-#: applet.js:1303
-msgid "View"
-msgstr ""
-
-#. settings-schema.json->view->options
-#: applet.js:1303
-msgid "Window"
-msgstr ""
-
-#: applet.js:1304
-msgid "Taskbar"
-msgstr ""
-
-#: applet.js:1304
-msgid "Shown"
-msgstr ""
-
-#: applet.js:1304
-msgid "Hidden"
-msgstr ""
-
-#: applet.js:1304
-msgid "Window size"
 msgstr ""
 
 #. metadata.json->name
@@ -188,8 +161,16 @@ msgid ""
 "type"
 msgstr ""
 
+#. settings-schema.json->h1->description
+msgid "View"
+msgstr ""
+
 #. settings-schema.json->view->description
 msgid "Open as"
+msgstr ""
+
+#. settings-schema.json->view->options
+msgid "Window"
 msgstr ""
 
 #. settings-schema.json->window-width->units
@@ -304,6 +285,12 @@ msgstr ""
 
 #. settings-schema.json->look->description
 msgid "Style"
+msgstr ""
+
+#. settings-schema.json->look->tooltip
+msgid ""
+"Calm and Detailed each keep their own settings for everything under View and"
+" Look"
 msgstr ""
 
 #. settings-schema.json->look->options

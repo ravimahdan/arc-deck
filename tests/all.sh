@@ -5,7 +5,7 @@
 cd "$(dirname "$(readlink -f "$0")")"; : "${TMP_ROOT:?}"; O=$TMP_ROOT/all; rm -rf "$O"; mkdir -p "$O"; N=${1:-5}
 B=2560x1440; M=1920x1080
 LIST="$M calm 2-use|$M full 2-use|$M calm 6-reach|$M full 6-reach|$M calm 7-size|$M full 7-size|$B calm 8-icons|$B full 8-icons|$B calm 9-search|$B full 9-search|$B calm 12-glow|$B full 12-glow|$M full 13-hover|$B calm 15-calm|$B calm 16-bar|$B calm 17-still|$M full 17-still|$B calm 18-one|$B calm 19-scrolled|$B full 19-scrolled"
-for x in 20-odd 21-data 22-power 23-screens 25-list 26-adapt 28-plain 30-rules 31-button 32-clock; do [ -e $x.sh ] && LIST="$LIST|$B calm $x|$M full $x"; done
+for x in 20-odd 21-data 22-power 23-screens 25-list 26-adapt 28-plain 30-rules 31-button 32-clock 33-once 34-folders 35-pinsize 36-own 37-lines; do [ -e $x.sh ] && LIST="$LIST|$B calm $x|$M full $x"; done
 [ -n "$ONLY" ] && LIST=$(echo "$LIST" | tr "|" "\n" | grep -E "$ONLY" | paste -sd"|")
 one() { d=$1; set -- $2; n=$3-$2; cp $3.sh "$O/$n.sh"; LIMIT=170 LOOK=$2 DISP=:$d TMP_ROOT=$O ./desk.sh $1 "$O/$n.sh" >"$O/$n.out" 2>&1; }
 export -f one; export O

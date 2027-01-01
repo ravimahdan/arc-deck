@@ -110,6 +110,7 @@
   "type": "combobox",
   "default": "calm",
   "description": "Style",
+  "tooltip": "Calm and Detailed each keep their own settings for everything under View and Look",
   "options": {
    "Calm": "calm",
    "Detailed, with the dial and app details": "full"
@@ -216,5 +217,9 @@
   "type": "entry",
   "default": "",
   "description": "Text"
+ },
+ "looks": {
+  "type": "generic",
+  "default": {}
  }
 }

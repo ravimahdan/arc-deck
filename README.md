@@ -70,7 +70,7 @@ The background can take on the accent, here Iris with the strong tint:
 |---|---|
 | Windows key | Open and close |
 | Type, then Enter | Find and open an app or folder |
-| Alt + 1 to 9 | Open that row of the list on the left |
+| Alt + 1 to 9 | Open that pinned app, or that result while searching |
 | Arrows, Tab | Move between apps, switch between Apps and System |
 | Ctrl + and −, Ctrl 0, Ctrl + mouse wheel | Text size |
 | Esc | Clear the search, then close |
@@ -79,13 +79,14 @@ Right-click an app to pin it, add it to the panel or desktop, or uninstall it.
 
 ## Make it yours
 
-Click the sliders button in the menu. Everything changes at once.
+Click the sliders button in the menu. All settings are in one panel, and everything changes at once.
 
 - **Style:** Calm is plain and quiet. Detailed adds the clock, a dial and details of the chosen app.
+  Each keeps its own settings, so a change in one never changes the other. Only the panel button and the shortcut are shared.
 - **View:** a window or full screen. In full screen the taskbar can stay visible.
 - **Apps:** as a grid or a list, with the category names beside or above them.
 - **Size:** drag an edge or corner of the window. Double-click it for the automatic size. Text, icons and
-  spacing have their own settings.
+  spacing have their own settings. Icon size changes the pinned apps too.
 - **Colours:** dark, light and paper themes, six accents and an optional background tint.
 - **Icons:** Matching tiles puts every app on the same tile. Desktop uses your icon theme as it is.
 - **Panel button:** right-click it and choose **Configure** to change its icon, size or text. An empty icon
@@ -97,7 +98,8 @@ Your photo and name come from your user account. Change them in **System Setting
 ## Search
 
 Matches appear as you type, best first. Small spelling slips are fine: "drwa" finds Drawing. Folders from your
-bookmarks are searched too.
+bookmarks are searched too. The button at the end of the folder bar lists the ones that don't
+fit in it.
 
 ## Older computers
 
