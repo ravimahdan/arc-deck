@@ -22,6 +22,7 @@ const SignalManager = imports.misc.signalManager;
 const St = imports.gi.St;
 const Util = imports.misc.util;
 const Cinnamon = imports.gi.Cinnamon;
+const CinnamonDesktop = imports.gi.CinnamonDesktop;
 const CMenu = imports.gi.CMenu;
 
 const UUID = "arc-deck@ravimahdan";
@@ -868,7 +869,7 @@ class Deck {
         this._at = global.get_pointer().slice(0, 2).join();
         this.quiet = false;
         this.tick();
-        if (!this.calm) this.timers.clock = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 5, () => { this.tick(); return GLib.SOURCE_CONTINUE; });
+        if (!this.calm && !this.beat) this.beat = this.a.wallClock.connect('notify::clock', () => this.tick());
         this.entry.clutter_text.grab_key_focus();
         this.search();
         this.startLive();
@@ -889,11 +890,13 @@ class Deck {
         this.closePanel(); this.closeMenu(); this.hover(null);
         for (const k in this.timers) GLib.source_remove(this.timers[k]);
         this.timers = {};
+        if (this.beat) { this.a.wallClock.disconnect(this.beat); this.beat = 0; }
     }
     tick() {
         if (this.calm) return;
-        const d = GLib.DateTime.new_now_local(), hm = d.format(this.a.clock24 ? '%H:%M' : '%l:%M').trim();
-        if (this.clock.text != hm) { this.clock.text = hm; this.date.text = d.format(this.lw < 285 * this.fs ? '%a %-d %B' : '%A %-d %B'); }
+        const w = this.a.wallClock;
+        this.clock.text = w.get_clock_for_format(this.a.clock24 ? '%H:%M' : '%l:%M').trim();
+        this.date.text = w.get_clock_for_format(this.lw < 285 * this.fs ? '%a %-d %B' : '%A %-d %B');
     }
     destroy() {
         this.closed();
@@ -1452,6 +1455,11 @@ class ArcDeckApplet extends Applet.TextIconApplet {
         this.photoWatch = null;
     }
 
+    // Cinnamon's own clock. With this format it speaks up once a minute, also where the panel shows seconds.
+    get wallClock() {
+        if (!this._wall) { this._wall = new CinnamonDesktop.WallClock(); this._wall.set_format_string('%H:%M'); }
+        return this._wall;
+    }
     get clock24() { return this.ifc.get_boolean('clock-use-24h'); }
 
     button() {
