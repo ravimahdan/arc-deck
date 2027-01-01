@@ -200,9 +200,8 @@
  },
  "menu-icon": {
   "type": "iconfilechooser",
-  "default": "linuxmint-logo-ring-symbolic",
-  "default_icon": "linuxmint-logo-ring-symbolic",
-  "description": "Icon"
+  "default": "",
+  "description": "Icon (empty = Arc Deck)"
  },
  "menu-icon-size": {
   "type": "spinbutton",

@@ -2,6 +2,6 @@
     "uuid": "arc-deck@ravimahdan",
     "name": "Arc Deck",
     "description": "A fast start menu that shows every app at once and lights up matches as you type",
-    "version": "1.2",
+    "version": "1.3",
     "max-instances": 1
 }

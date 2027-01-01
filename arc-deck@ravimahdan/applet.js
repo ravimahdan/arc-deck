@@ -1455,7 +1455,7 @@ class ArcDeckApplet extends Applet.TextIconApplet {
     get clock24() { return this.ifc.get_boolean('clock-use-24h'); }
 
     button() {
-        const i = this.menuIcon || 'linuxmint-logo-ring-symbolic';
+        const i = this.menuIcon || 'arc-deck';          // in the icons folder, where Cinnamon finds it by name
         try {
             if (GLib.path_is_absolute(i)) { if (/symbolic/.test(i)) this.set_applet_icon_symbolic_path(i); else this.set_applet_icon_path(i); }
             else if (/symbolic/.test(i)) this.set_applet_icon_symbolic_name(i); else this.set_applet_icon_name(i);

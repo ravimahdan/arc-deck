@@ -88,6 +88,8 @@ Click the sliders button in the menu. Everything changes at once.
   spacing have their own settings.
 - **Colours:** dark, light and paper themes, six accents and an optional background tint.
 - **Icons:** Matching tiles puts every app on the same tile. Desktop uses your icon theme as it is.
+- **Panel button:** right-click it and choose **Configure** to change its icon, size or text. An empty icon
+  shows the Arc Deck one.
 - **Movement:** how the menu opens, and an optional live background.
 
 Your photo and name come from your user account. Change them in **System Settings → Account details**.
