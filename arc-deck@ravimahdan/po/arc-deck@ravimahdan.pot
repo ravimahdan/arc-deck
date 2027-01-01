@@ -4,7 +4,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: arc-deck@ravimahdan 1.4\n"
+"Project-Id-Version: arc-deck@ravimahdan 1.5\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2027-01-01 07:45+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
